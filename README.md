@@ -1,16 +1,65 @@
-# React + Vite
+# Vote where you live
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Project India web app. It helps people move their vote to where they live, and gives each area one place to raise concerns and ideas together.
 
-Currently, two official plugins are available:
+Built with Rails 8, React 19 (through Inertia.js), Tailwind CSS 4 and MySQL. The earlier static site is kept on the `archive/static-site` branch.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it on your computer
 
-## React Compiler
+You need Ruby (see `.ruby-version`), Node 22 or later, and Docker.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+bundle install
+npm install
+docker compose up -d --wait
+bin/rails db:prepare
+bin/dev
+```
 
-## Expanding the ESLint configuration
+Open http://localhost:3000. Emails aren't sent in development. They're saved in `tmp/mails`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+To make an account an admin, sign up first, then run:
+
+```sh
+bin/rails admin:grant EMAIL=you@example.com
+```
+
+The admin page is at `/admin`.
+
+## Check your changes
+
+```sh
+bin/rails test
+npm run lint
+bin/rubocop
+bin/brakeman
+```
+
+## Add a thought
+
+Add a `.md` file to `content/thoughts/`. The file name becomes the web address.
+
+```md
+---
+title: Your title
+description: One line for the list.
+image: /thoughts/your-image.jpg
+date: 2026-12-30
+---
+
+Your text here.
+```
+
+You can use paragraphs, `## headings`, `- lists`, `1. lists`, `**bold**` and `*italic*`. Put images in `public/thoughts/`.
+
+## Put it online
+
+`Dockerfile` builds the production app, which listens on `PORT` (3000 unless set). It creates or updates the database tables when it starts.
+
+| Setting | What it is |
+|---|---|
+| `SECRET_KEY_BASE` | A long secret. Make one with `bin/rails secret` |
+| `DATABASE_URL` | `mysql2://user:password@host:port/database?ssl_mode=verify_identity&sslca=/etc/ssl/certs/ca-certificates.crt` |
+| `APP_HOST` | The site's domain, used for links in emails |
+| `MAIL_FROM` | The sender, for example `Vote where you live <hello@example.com>` |
+| `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | From your email service |

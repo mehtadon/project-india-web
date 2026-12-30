@@ -1,0 +1,59 @@
+# Messages sent by the server. Text shown on the pages is in app/frontend/locales/en.json.
+en:
+  activerecord:
+    attributes:
+      user:
+        email_address: Email
+        place: Area
+      help_request:
+        contact: Phone or email
+        location: City and area
+        message: Your message
+        topic: What you need help with
+      idea:
+        concern: The concern
+        solution: The solution
+    errors:
+      models:
+        user:
+          attributes:
+            place:
+              required: "must be chosen or added"
+              blank: "must be chosen or added"
+        support:
+          not_a_resident: "Only people who live in this area can support its ideas."
+        help_request:
+          attributes:
+            message:
+              id_number: "looks like it contains an Aadhaar or voter ID number. Please remove it."
+            base:
+              consent: "Please confirm that we may contact you."
+            consented_at:
+              consent: "must be confirmed"
+  flash:
+    sign_in_failed: "That email and password don't match."
+    slow_down: "Too many tries. Please wait a few minutes."
+    signed_up: "Welcome! We've sent you an email. Open the link in it to start posting."
+    verification_sent: "We've sent the link again. Please check your inbox and spam folder."
+    verified: "Your email is verified. You can now share ideas."
+    verification_invalid: "That link has expired. Sign in to get a new one."
+    verify_first: "Please verify your email first. Check your inbox for our link."
+    reset_sent: "If that email has an account, we've sent a link to reset the password."
+    reset_done: "Your password is changed. Please sign in."
+    reset_invalid: "That reset link has expired. Please ask for a new one."
+    idea_posted: "Your idea is live. Share it with your neighbours."
+    idea_deleted: "Your idea is deleted."
+    comment_deleted: "Your comment is deleted."
+    reported: "Thank you. We'll take a look."
+    help_requested: "We've got your request. We'll contact you as soon as we can."
+    account_updated: "Your account is updated."
+    account_deleted: "Your account and everything you posted are deleted."
+    wrong_password: "is not correct"
+    not_a_resident: "You can only do this in the area where you live."
+    saved: "Saved."
+  passwords_mailer:
+    reset:
+      subject: "Reset your password"
+  verification_mailer:
+    verify:
+      subject: "Verify your email"

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Starts MySQL, the Rails server and Vite together. Ctrl+C stops Rails and Vite.
+cd "$(dirname "$0")/.." || exit 1
+docker compose up -d --wait || exit 1
+bin/vite dev &
+trap 'kill $! 2>/dev/null' EXIT
+bin/rails server -p "${PORT:-3000}"

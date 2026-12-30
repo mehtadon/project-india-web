@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title><%= full_page_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <% if @page_description %>
+      <meta name="description" content="<%= @page_description %>">
+      <meta property="og:description" content="<%= @page_description %>">
+    <% end %>
+    <meta property="og:title" content="<%= full_page_title %>">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="<%= share_image_url %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <%= csp_meta_tag %>
+    <%= javascript_tag nonce: true do %>
+      if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
+    <% end %>
+    <%= vite_react_refresh_tag %>
+    <%= vite_client_tag %>
+    <%= vite_javascript_tag "application.jsx" %>
+  </head>
+  <body class="bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100">
+    <%= yield %>
+  </body>
+</html>
