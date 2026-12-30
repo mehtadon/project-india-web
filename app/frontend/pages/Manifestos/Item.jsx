@@ -1,17 +1,24 @@
 import { useForm } from "@inertiajs/react";
-import Actions from "../../components/Actions";
+import ArrowLink from "../../components/ArrowLink";
+import Badge, { ProgressBadge } from "../../components/Badge";
 import Button from "../../components/Button";
-import CandidateName from "../../components/CandidateName";
-import Checkbox from "../../components/Checkbox";
-import EventList from "../../components/EventList";
+import { CandidateAnswers } from "../../components/CandidateName";
+import Card from "../../components/Card";
+import { Checkbox } from "../../components/Choice";
+import Crumbs from "../../components/Crumbs";
+import EmptyState from "../../components/EmptyState";
+import { EventLink } from "../../components/EventList";
 import Field from "../../components/Field";
 import Form from "../../components/Form";
+import Heading from "../../components/Heading";
+import { answersText } from "../../components/ManifestoList";
 import PageContainer from "../../components/PageContainer";
-import PageHeader from "../../components/PageHeader";
 import Pager from "../../components/Pager";
-import { PostFooter } from "../../components/Post";
+import { Comment, CommentList } from "../../components/Post";
+import Rule from "../../components/Rule";
 import Section from "../../components/Section";
 import ShareButton from "../../components/ShareButton";
+import Split, { Sticky } from "../../components/Split";
 import Text from "../../components/Text";
 import TextLink from "../../components/TextLink";
 import { t } from "../../lib/i18n";
@@ -20,71 +27,86 @@ function UpdateForm({ item, manages, progressOptions }) {
   const { data, setData, post, processing, errors, reset } = useForm({ body: "", source_url: "", help_wanted: false, progress: "" });
 
   return (
-    <Form onSubmit={() => post(`/demands/${item.id}/updates`, { preserveScroll: true, onSuccess: () => reset() })} submit={t("updates.post")} processing={processing} className="mt-6">
-      <Field as="textarea" label={t("updates.body")} hint={t("updates.bodyHint")} rows={3} maxLength={2000} required value={data.body} error={errors.body} onChange={(e) => setData("body", e.target.value)} />
-      <Field label={t("updates.source")} type="url" optional maxLength={500} placeholder="https://" value={data.source_url} error={errors.source_url} onChange={(e) => setData("source_url", e.target.value)} />
-      <Checkbox checked={data.help_wanted} onChange={(e) => setData("help_wanted", e.target.checked)}>{t("updates.helpWanted")}</Checkbox>
-      {manages && (
-        <Field as="select" label={t("updates.progress")} value={data.progress} error={errors.progress} onChange={(e) => setData("progress", e.target.value)}>
-          <option value="">{t("updates.sameProgress")}</option>
-          {progressOptions.map((option) => <option key={option} value={option}>{t(`progress.${option}`)}</option>)}
-        </Field>
-      )}
-    </Form>
+    <Card as="section" aria-label={t("updates.post")}>
+      <Form onSubmit={() => post(`/demands/${item.id}/updates`, { preserveScroll: true, onSuccess: () => reset() })} submit={t("updates.post")} processing={processing} errors={errors}>
+        <Field as="textarea" name="body" label={t("updates.body")} hint={t("updates.bodyHint")} rows={4} maxLength={2000} required value={data.body} error={errors.body} onChange={(e) => setData("body", e.target.value)} />
+        <Field name="source_url" label={t("updates.source")} type="url" optional maxLength={500} placeholder="https://" value={data.source_url} error={errors.source_url} onChange={(e) => setData("source_url", e.target.value)} />
+        <Checkbox checked={data.help_wanted} onChange={(e) => setData("help_wanted", e.target.checked)}>{t("updates.helpWanted")}</Checkbox>
+        {manages && (
+          <Field as="select" name="progress" label={t("updates.progress")} value={data.progress} error={errors.progress} onChange={(e) => setData("progress", e.target.value)}>
+            <option value="">{t("updates.sameProgress")}</option>
+            {progressOptions.map((option) => <option key={option} value={option}>{t(`progress.${option}`)}</option>)}
+          </Field>
+        )}
+      </Form>
+    </Card>
   );
 }
 
+function Update({ update }) {
+  const badges = (update.progress || update.helpWanted || update.sourceUrl) && (
+    <>
+      {update.progress && <ProgressBadge progress={update.progress}>{t("updates.changed", { progress: t(`progress.${update.progress}`) })}</ProgressBadge>}
+      {update.helpWanted && <Badge tone="ink" icon="users">{t("updates.helpNeeded")}</Badge>}
+      {update.sourceUrl && <TextLink href={update.sourceUrl} rel="noopener noreferrer nofollow ugc" small>{t("updates.sourceLink")}</TextLink>}
+    </>
+  );
+  return <Comment item={update} type="progress_update" badges={badges} />;
+}
+
 export default function ManifestoItem({ place, item, answers, updates, pages, events, progressOptions, canUpdate, manages }) {
+  const count = (stance) => answers.filter((candidate) => candidate.answer?.stance === stance).length;
+  const tally = { yes: count("yes"), partly: count("partly"), no: count("no") };
+
   return (
-    <PageContainer>
-      <PageHeader
-        back={{ to: `/places/${place.id}/manifesto`, label: t("manifesto.title", { place: place.fullName }) }}
-        title={item.title}
-        subtitle={[t(`progress.${item.progress}`), t(`topics.${item.topic}`), t("ideas.supports", { count: item.supportsCount })].join(" · ")}
-      />
-      <Text written>{item.concern}</Text>
-      {item.solution && (
-        <Section title={t("ideas.how")}><Text written>{item.solution}</Text></Section>
-      )}
-      <Actions className="mt-8">
-        <ShareButton title={item.title} />
-        {item.ideaId && <Button to={`/ideas/${item.ideaId}`} variant="secondary">{t("manifesto.discussion")}</Button>}
-      </Actions>
+    <PageContainer space="none" className="flex flex-col gap-10 pt-8 pb-16 lg:pb-20">
+      <header className="flex flex-col gap-4">
+        <Crumbs label={t("common.where")} items={[{ to: `/places/${place.id}`, label: place.name }, { to: `/places/${place.id}/manifesto`, label: t("tabs.manifesto") }]} />
+        <Text size="over" tone="ink">{t("manifesto.point", { number: item.position })}</Text>
+        <Heading level={1} className="max-w-[820px]">{item.title}</Heading>
+        <div className="flex flex-wrap items-center gap-3">
+          <ProgressBadge progress={item.progress} size="l" />
+          <Text as="span" size="small" tone="muted">{answersText(tally)}</Text>
+        </div>
+      </header>
 
-      <Section divided title={t("manifesto.candidatesSay")}>
-        {answers.length === 0 && <Text tone="muted">{t("candidates.none")}</Text>}
-        <ul className="space-y-5">
-          {answers.map((candidate) => (
-            <li key={candidate.id}>
-              <CandidateName candidate={candidate} />
-              <Text tone="strong" className="mt-1">{candidate.answer ? t(`stances.${candidate.answer.stance}`) : t("candidates.noAnswer")}</Text>
-              {candidate.answer?.note && <Text written>{candidate.answer.note}</Text>}
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <Split>
+        <div className="flex min-w-0 flex-col gap-12">
+          <Section title={t("ideas.fieldConcern")} size="sub">
+            <Text written>{item.concern}</Text>
+            {item.solution && (
+              <>
+                <Heading level={3} className="mt-3">{t("ideas.how")}</Heading>
+                <Text written>{item.solution}</Text>
+              </>
+            )}
+          </Section>
 
-      <Section divided title={t("updates.title")}>
-        {updates.length === 0 && <Text tone="muted">{t("updates.none")}</Text>}
-        <ul className="space-y-6">
-          {updates.map((update) => (
-            <li key={update.id}>
-              {update.progress && <Text tone="strong" size="small"><strong>{t("updates.changed", { progress: t(`progress.${update.progress}`) })}</strong></Text>}
-              {update.helpWanted && <Text tone="strong" size="small"><strong>{t("updates.helpNeeded")}</strong></Text>}
-              <Text written>{update.body}</Text>
-              {update.sourceUrl && <TextLink href={update.sourceUrl} rel="noopener noreferrer nofollow ugc" small className="break-all">{update.sourceUrl}</TextLink>}
-              <PostFooter item={update} type="progress_update" />
-            </li>
-          ))}
-        </ul>
-        <Pager pages={pages} path={`/demands/${item.id}`} />
-        {canUpdate ? <UpdateForm item={item} manages={manages} progressOptions={progressOptions} /> : <Text tone="muted" size="small" className="mt-6">{t("updates.whoCan", { place: place.name })}</Text>}
-      </Section>
+          <Section title={t("manifesto.candidatesSay")}>
+            {answers.length === 0 ? <Text tone="muted">{t("candidates.none")}</Text> : <CandidateAnswers candidates={answers} />}
+          </Section>
 
-      <Section divided title={t("manifesto.events")}>
-        {events.length === 0 ? <Text tone="muted">{t("events.noneForItem")}</Text> : <EventList events={events} />}
-        {canUpdate && <Actions className="mt-5"><Button to={`/events/new?demand=${item.id}`} variant="secondary">{t("events.organise")}</Button></Actions>}
-      </Section>
+          <Section title={t("updates.title")}>
+            {updates.length === 0 ? <Text tone="muted">{t("updates.none")}</Text> : (
+              <CommentList>{updates.map((update) => <Update key={update.id} update={update} />)}</CommentList>
+            )}
+            <Pager pages={pages} path={`/demands/${item.id}`} />
+            {canUpdate ? <UpdateForm item={item} manages={manages} progressOptions={progressOptions} /> : <Text size="small" tone="muted">{t("updates.whoCan", { place: place.name })}</Text>}
+          </Section>
+        </div>
+
+        <Sticky as="aside" aria-label={t("manifesto.events")}>
+          <Section title={t("manifesto.events")} size="sub">
+            {events.length === 0 ? <EmptyState>{t("events.noneForItem")}</EmptyState> : events.map((event) => <EventLink key={event.id} event={event} />)}
+            {canUpdate && <Button to={`/events/new?demand=${item.id}`} variant="secondary" size="s" icon="plus" className="self-start">{t("events.organise")}</Button>}
+          </Section>
+          <Rule />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {item.ideaId && <ArrowLink to={`/ideas/${item.ideaId}`}>{t("manifesto.discussion")}</ArrowLink>}
+            <ShareButton title={item.title} />
+          </div>
+        </Sticky>
+      </Split>
     </PageContainer>
   );
 }

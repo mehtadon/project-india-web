@@ -64,10 +64,10 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert user.reload.authenticate("brand new one")
   end
 
-  test "moving withdraws support in the old area" do
+  test "moving withdraws votes in the old area" do
     user = create_user(place: @area)
     idea = create_idea(create_user(place: @area))
-    idea.supports.create!(user: user)
+    idea.vote!(user, 1)
     elsewhere = create_area(name: "Hill Side")
 
     log_in user

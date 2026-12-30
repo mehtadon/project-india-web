@@ -3,7 +3,8 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 
 const design = "See docs/design.md.";
-const looks = String.raw`/(^|\s|:)(text-(gray|xs|sm|base|lg|\dxl|xl)|bg-|border|rounded|font-|leading-|tracking-|shadow)/`;
+// Colour, type, boxes and lines. Layout classes such as text-center or text-balance are fine.
+const looks = String.raw`/(^|\s|:)(text-(fg|ink|danger|caution|on-|white|page|subtle|muted|inverse|line|xs|sm|base|lg|\dxl|xl|\[)|type-|bg-|border|rounded|font-|leading-|tracking-|shadow|ring|outline|decoration-|underline|uppercase|italic)/`;
 
 export default [
   {

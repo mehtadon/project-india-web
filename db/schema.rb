@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
   create_table "candidate_answers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "candidate_id", null: false
     t.bigint "manifesto_item_id", null: false
@@ -35,6 +35,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
     t.index ["place_id", "status"], name: "index_candidates_on_place_id_and_status"
     t.index ["place_id"], name: "index_candidates_on_place_id"
     t.index ["user_id"], name: "index_candidates_on_user_id"
+  end
+
+  create_table "collaborators", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "idea_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idea_id", "user_id"], name: "index_collaborators_on_idea_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_collaborators_on_user_id"
   end
 
   create_table "comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -93,8 +102,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
     t.index ["status"], name: "index_help_requests_on_status"
   end
 
+  create_table "idea_steps", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "idea_id", null: false
+    t.bigint "user_id"
+    t.string "phase", limit: 20, null: false
+    t.date "happened_on", null: false
+    t.string "office", limit: 150
+    t.string "reference_number", limit: 100
+    t.text "story"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idea_id"], name: "index_idea_steps_on_idea_id"
+    t.index ["user_id"], name: "index_idea_steps_on_user_id"
+  end
+
   create_table "ideas", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.bigint "place_id", null: false
     t.string "topic", limit: 30, null: false
     t.string "title", limit: 120, null: false
@@ -105,6 +128,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
     t.datetime "hidden_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "opposes_count", default: 0, null: false
+    t.string "phase", limit: 20, default: "open", null: false
     t.index ["place_id", "supports_count"], name: "index_ideas_on_place_id_and_supports_count"
     t.index ["place_id"], name: "index_ideas_on_place_id"
     t.index ["user_id"], name: "index_ideas_on_user_id"
@@ -122,6 +147,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
     t.string "progress", limit: 20, default: "not_started", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "opposes_count", default: 0, null: false
     t.index ["idea_id"], name: "index_manifesto_items_on_idea_id"
     t.index ["manifesto_id"], name: "index_manifesto_items_on_manifesto_id"
   end
@@ -195,13 +221,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "supports", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "user_id", null: false
+  create_table "stored_files", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "idea_id", null: false
+    t.bigint "idea_step_id"
+    t.string "kind", limit: 20, null: false
+    t.string "content_type", limit: 50, null: false
+    t.binary "data", size: :medium, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["idea_id"], name: "index_supports_on_idea_id"
-    t.index ["user_id", "idea_id"], name: "index_supports_on_user_id_and_idea_id", unique: true
+    t.index ["idea_id"], name: "index_stored_files_on_idea_id"
+    t.index ["idea_step_id"], name: "index_stored_files_on_idea_step_id"
   end
 
   create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -214,14 +243,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "coordinator", default: false, null: false
+    t.string "voter_registration", limit: 20
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["place_id"], name: "index_users_on_place_id"
+  end
+
+  create_table "votes", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "idea_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "value", limit: 1, default: 1, null: false
+    t.index ["idea_id"], name: "index_votes_on_idea_id"
+    t.index ["user_id", "idea_id"], name: "index_votes_on_user_id_and_idea_id", unique: true
   end
 
   add_foreign_key "candidate_answers", "candidates"
   add_foreign_key "candidate_answers", "manifesto_items"
   add_foreign_key "candidates", "places"
   add_foreign_key "candidates", "users"
+  add_foreign_key "collaborators", "ideas"
+  add_foreign_key "collaborators", "users"
   add_foreign_key "comments", "ideas"
   add_foreign_key "comments", "users"
   add_foreign_key "event_signups", "events"
@@ -229,6 +271,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
   add_foreign_key "events", "manifesto_items", on_delete: :nullify
   add_foreign_key "events", "places"
   add_foreign_key "events", "users"
+  add_foreign_key "idea_steps", "ideas"
+  add_foreign_key "idea_steps", "users", on_delete: :nullify
   add_foreign_key "ideas", "places"
   add_foreign_key "ideas", "users"
   add_foreign_key "manifesto_items", "ideas", on_delete: :nullify
@@ -242,7 +286,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
   add_foreign_key "questions", "users"
   add_foreign_key "reports", "users"
   add_foreign_key "sessions", "users"
-  add_foreign_key "supports", "ideas"
-  add_foreign_key "supports", "users"
+  add_foreign_key "stored_files", "idea_steps"
+  add_foreign_key "stored_files", "ideas"
   add_foreign_key "users", "places"
+  add_foreign_key "votes", "ideas"
+  add_foreign_key "votes", "users"
 end

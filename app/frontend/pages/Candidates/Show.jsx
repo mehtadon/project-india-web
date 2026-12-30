@@ -1,27 +1,31 @@
 import { useForm } from "@inertiajs/react";
-import Actions from "../../components/Actions";
+import ArrowLink from "../../components/ArrowLink";
+import Avatar from "../../components/Avatar";
 import Button from "../../components/Button";
-import { candidateDetails } from "../../components/CandidateName";
+import { candidateDetails, PromiseList } from "../../components/CandidateName";
+import Card from "../../components/Card";
+import Crumbs from "../../components/Crumbs";
 import Disclosure from "../../components/Disclosure";
 import Field from "../../components/Field";
 import Form from "../../components/Form";
+import Heading from "../../components/Heading";
 import Notice from "../../components/Notice";
 import PageContainer from "../../components/PageContainer";
-import PageHeader from "../../components/PageHeader";
 import Pager from "../../components/Pager";
-import { PostActions, PostFooter } from "../../components/Post";
-import Reply from "../../components/Reply";
+import { Comment, CommentList, PostActions, Reply } from "../../components/Post";
+import Rule from "../../components/Rule";
 import Section from "../../components/Section";
 import ShareButton from "../../components/ShareButton";
+import Split, { Sticky } from "../../components/Split";
+import Stat from "../../components/Stat";
 import Text from "../../components/Text";
-import TextLink from "../../components/TextLink";
-import { formatDate, t } from "../../lib/i18n";
+import { t } from "../../lib/i18n";
 
 function AskForm({ candidate }) {
   const { data, setData, post, processing, errors, reset } = useForm({ body: "" });
   return (
-    <Form onSubmit={() => post(`/candidates/${candidate.id}/questions`, { preserveScroll: true, onSuccess: () => reset() })} submit={t("questions.post")} processing={processing} className="mt-6">
-      <Field as="textarea" label={t("questions.ask", { name: candidate.name })} rows={3} maxLength={1000} required value={data.body} error={errors.body} onChange={(e) => setData("body", e.target.value)} />
+    <Form onSubmit={() => post(`/candidates/${candidate.id}/questions`, { preserveScroll: true, onSuccess: () => reset() })} submit={t("questions.post")} processing={processing}>
+      <Field as="textarea" name="body" label={t("questions.ask", { name: candidate.name })} rows={4} maxLength={1000} required value={data.body} error={errors.body} onChange={(e) => setData("body", e.target.value)} />
     </Form>
   );
 }
@@ -29,68 +33,83 @@ function AskForm({ candidate }) {
 function AnswerForm({ question }) {
   const { data, setData, patch, processing, errors } = useForm({ answer: question.answer || "" });
   return (
-    <Disclosure label={t(question.answer ? "questions.editAnswer" : "questions.answer")}>
+    <Disclosure label={t(question.answer ? "questions.editAnswer" : "questions.answer")} className="mt-2">
       <Form onSubmit={() => patch(`/questions/${question.id}`, { preserveScroll: true })} submit={t("questions.postAnswer")} processing={processing}>
-        <Field as="textarea" label={t("questions.yourAnswer")} rows={3} maxLength={2000} required value={data.answer} error={errors.answer} onChange={(e) => setData("answer", e.target.value)} />
+        <Field as="textarea" name="answer" label={t("questions.yourAnswer")} rows={3} maxLength={2000} required value={data.answer} error={errors.answer} onChange={(e) => setData("answer", e.target.value)} />
       </Form>
     </Disclosure>
   );
 }
 
-function Question({ question, candidate }) {
-  const canAnswer = candidate.mine && ["approved", "elected"].includes(candidate.status);
+function Tally({ demands }) {
+  const count = (stance) => demands.filter((demand) => demand.answer?.stance === stance).length;
+  const unanswered = demands.filter((demand) => !demand.answer).length;
   return (
-    <li>
-      <Text written>{question.body}</Text>
-      <PostFooter item={question} type="question" />
-      {question.answer && (
-        <Reply>
-          <Text written>{question.answer}</Text>
-          <Text tone="muted" size="small">{t("ideas.by", { name: candidate.name, date: formatDate(question.answeredAt) })}</Text>
-        </Reply>
-      )}
-      {canAnswer && <AnswerForm key={question.answeredAt} question={question} />}
-    </li>
+    <Card className="flex flex-col gap-5">
+      <Heading level={2} size="label" tone="soft">{t("candidates.onManifesto")}</Heading>
+      <div className="grid grid-cols-3 gap-3">
+        {["yes", "partly", "no"].map((stance) => <Stat key={stance} value={count(stance)} label={t(`stancesShort.${stance}`)} />)}
+      </div>
+      {unanswered > 0 && <Text size="small" tone="muted">{t("candidates.unanswered", { count: unanswered })}</Text>}
+    </Card>
   );
 }
 
 export default function CandidateShow({ candidate, demands, questions, pages, canAsk }) {
+  const place = candidate.place;
+  const canAnswer = candidate.mine && ["approved", "elected"].includes(candidate.status);
+
   return (
-    <PageContainer>
-      <PageHeader
-        back={{ to: `/places/${candidate.place.id}/candidates`, label: t("candidates.title", { place: candidate.place.fullName }) }}
-        title={candidate.name} subtitle={candidateDetails(candidate)}
-      >
-        <PostActions item={candidate} type="candidate" />
-      </PageHeader>
-      {candidate.status === "pending" && <Notice>{t("candidates.pending")}</Notice>}
-      {!candidate.joined && <Notice>{t("candidates.notJoinedNote")}</Notice>}
-      {candidate.statement && <Text written>{candidate.statement}</Text>}
-      <Actions className="mt-6">
-        {candidate.mine && candidate.status !== "past" && <Button to={`/candidates/${candidate.id}/edit`}>{t("candidates.edit")}</Button>}
-        {candidate.status !== "pending" && <ShareButton title={candidate.name} />}
-      </Actions>
+    <PageContainer space="none" className="flex flex-col gap-10 pt-8 pb-16 lg:pb-20">
+      <header className="flex flex-col gap-6">
+        <Crumbs label={t("common.where")} items={[{ to: `/places/${place.id}`, label: place.name }, { to: `/places/${place.id}/candidates`, label: t("tabs.candidates") }]} />
+        <div className="flex flex-wrap items-center gap-6">
+          <Avatar name={candidate.name} size="xl" />
+          <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1">
+            <Heading level={1}>{candidate.name}</Heading>
+            <Text size="lead" tone="soft">{candidateDetails(candidate)}</Text>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {candidate.mine && candidate.status !== "past" && <Button to={`/candidates/${candidate.id}/edit`} variant="secondary" size="s" icon="pencil">{t("candidates.edit")}</Button>}
+          {candidate.status !== "pending" && <ShareButton title={candidate.name} />}
+          <PostActions item={candidate} type="candidate" />
+        </div>
+        {candidate.status === "pending" && <Notice tone="caution" icon="clock">{t("candidates.pending")}</Notice>}
+        {!candidate.joined && <Notice>{t("candidates.notJoinedNote")}</Notice>}
+      </header>
 
-      <Section divided title={t("candidates.onManifesto")}>
-        {demands.length === 0 && <Text tone="muted">{t("manifesto.none")}</Text>}
-        <ol className="space-y-5">
-          {demands.map((demand) => (
-            <li key={demand.id}>
-              <TextLink to={`/demands/${demand.id}`} strong>{demand.position}. {demand.title}</TextLink>
-              <Text tone="strong">{demand.answer ? t(`stances.${demand.answer.stance}`) : t("candidates.noAnswer")}</Text>
-              {demand.answer?.note && <Text written>{demand.answer.note}</Text>}
-              <Text tone="muted" size="small">{t(`progress.${demand.progress}`)}</Text>
-            </li>
-          ))}
-        </ol>
-      </Section>
+      <Split>
+        <div className="flex min-w-0 flex-col gap-12">
+          {candidate.statement && <Text size="lead" written>{candidate.statement}</Text>}
 
-      <Section divided title={t("questions.title")}>
-        {questions.length === 0 && <Text tone="muted">{t("questions.none")}</Text>}
-        <ul className="space-y-6">{questions.map((question) => <Question key={question.id} question={question} candidate={candidate} />)}</ul>
-        <Pager pages={pages} path={`/candidates/${candidate.id}`} />
-        {canAsk ? <AskForm candidate={candidate} /> : <Text tone="muted" size="small" className="mt-6">{t("questions.whoCan", { place: candidate.place.name })}</Text>}
-      </Section>
+          <Section title={t("candidates.onManifesto")}>
+            {demands.length === 0 ? <Text tone="muted">{t("manifesto.none")}</Text> : <PromiseList demands={demands} />}
+          </Section>
+
+          <Section id="questions" title={t("questions.title")}>
+            {questions.length === 0 ? <Text tone="muted">{t("questions.none")}</Text> : (
+              <CommentList>
+                {questions.map((question) => (
+                  <Comment key={question.id} item={question} type="question">
+                    {question.answer && <Reply name={candidate.name} date={question.answeredAt}>{question.answer}</Reply>}
+                    {canAnswer && <AnswerForm key={question.answeredAt} question={question} />}
+                  </Comment>
+                ))}
+              </CommentList>
+            )}
+            <Pager pages={pages} path={`/candidates/${candidate.id}`} />
+            {canAsk ? <AskForm candidate={candidate} /> : <Text size="small" tone="muted">{t("questions.whoCan", { place: place.name })}</Text>}
+          </Section>
+        </div>
+
+        <Sticky as="aside" aria-label={t("candidates.onManifesto")}>
+          {demands.length > 0 && <Tally demands={demands} />}
+          <Rule />
+          <Text size="small" tone="soft">{t("candidates.intro")}</Text>
+          <ArrowLink to={`/places/${place.id}/candidates`}>{t("candidates.all")}</ArrowLink>
+        </Sticky>
+      </Split>
     </PageContainer>
   );
 }

@@ -17,9 +17,14 @@ Rails.application.routes.draw do
   get "my-area(/:section)" => "places#mine", as: :my_area
 
   resources :ideas, only: %i[index new create show destroy] do
-    resource :support, only: %i[create destroy]
+    resource :vote, only: %i[create destroy]
+    resource :work, only: :show, controller: "idea_works"
+    resources :steps, only: %i[create destroy], controller: "idea_steps", shallow: true
+    resources :collaborators, only: %i[create destroy], shallow: true
     resources :comments, only: %i[create destroy], shallow: true
   end
+
+  resources :files, only: :show, controller: "stored_files"
 
   resources :manifestos, only: %i[show destroy]
   resources :manifesto_items, only: :show, path: "demands" do

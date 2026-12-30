@@ -1,18 +1,24 @@
-export default function Table({ headings, rows }) {
+// Rows and columns, in a box that scrolls sideways on small screens.
+// `headings` name the columns; each row is { key, cells }.
+export default function Table({ label, headings, rows }) {
   return (
-    <table className="w-full table-fixed text-left text-sm break-words">
-      <thead>
-        <tr className="border-b border-gray-300 text-gray-900 dark:border-gray-700 dark:text-gray-100">
-          {headings.map((heading) => <th key={heading} className="py-2 pr-3 font-semibold">{heading}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((cells) => (
-          <tr key={cells[0]} className="border-b border-gray-200 align-top text-gray-700 dark:border-gray-800 dark:text-gray-300">
-            {cells.map((cell, i) => <td key={i} className="py-2 pr-3">{cell}</td>)}
+    <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-lg border border-line">
+      <table className="w-full min-w-[640px] border-collapse text-[15px] leading-[22px]">
+        <thead>
+          <tr>
+            {headings.map((heading) => (
+              <th key={heading} scope="col" className="border-b border-line bg-subtle px-4 py-3 text-left text-[13px] leading-4 font-semibold whitespace-nowrap text-fg-3">{heading}</th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key} className="border-b border-line last:border-b-0">
+              {row.cells.map((cell, i) => <td key={i} className="px-4 py-3.5 align-top break-words">{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

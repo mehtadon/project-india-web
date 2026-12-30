@@ -8,7 +8,6 @@ class ReportsController < ApplicationController
     reportable = REPORTABLE.fetch(params[:type]) { raise ActiveRecord::RecordNotFound }.visible.find(params[:id])
     raise ActiveRecord::RecordNotFound unless reportable.place.visible_to?(current_user)
 
-
     # Not create_or_find_by!, because the lock it takes isn't supported by TiDB.
     current_user.reports.create!(reportable: reportable) unless current_user.reports.exists?(reportable: reportable)
     redirect_back_or_to ideas_path, notice: t("flash.reported")

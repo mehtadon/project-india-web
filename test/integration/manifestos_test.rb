@@ -11,8 +11,8 @@ class ManifestosTest < ActionDispatch::IntegrationTest
     @popular = create_idea(@residents[0], title: "Popular")
     @other = create_idea(@residents[1], title: "Other")
     @unsupported = create_idea(@residents[2], title: "Unsupported")
-    @residents.each { |resident| @popular.supports.create!(user: resident) }
-    @other.supports.create!(user: @residents[0])
+    @residents.each { |resident| @popular.vote!(resident, 1) }
+    @other.vote!(@residents[0], 1)
   end
 
   test "an area without a manifesto still has a page" do

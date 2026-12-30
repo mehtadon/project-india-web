@@ -16,6 +16,7 @@ class Candidate < ApplicationRecord
   validates :statement, length: { maximum: 3000 }
   validate :one_active_candidacy, on: :create
   validate :not_a_coordinator
+  validate :not_a_collaborator, on: :create
 
   # The same neutral order everywhere: whoever holds the seat, then by name, then past candidates.
   scope :listed, -> { visible.where.not(status: "pending").order(Arel.sql("FIELD(candidates.status, 'elected', 'approved', 'past')"), :name) }
@@ -54,11 +55,16 @@ class Candidate < ApplicationRecord
 
   private
     def one_active_candidacy
-      errors.add(:base, :already_a_candidate) if user && user.candidates.where.not(status: "past").exists?
+      errors.add(:base, :already_a_candidate) if user&.standing?
     end
 
     # The people who run an area's page must not be competing for its votes.
     def not_a_coordinator
       errors.add(:base, :coordinator) if user&.manager? && !past?
+    end
+
+    # Nor may they use the area's ideas for their own campaign.
+    def not_a_collaborator
+      errors.add(:base, :collaborator) if user&.collaborators&.exists?
     end
 end

@@ -1,14 +1,27 @@
 const tones = {
-  strong: "text-gray-900 dark:text-gray-100",
-  body: "text-gray-700 dark:text-gray-300",
-  muted: "text-gray-600 dark:text-gray-400",
+  body: "text-fg",
+  soft: "text-fg-2",
+  muted: "text-fg-3",
+  ink: "text-ink-text",
+  danger: "text-danger",
+  caution: "text-caution",
 };
-const sizes = { small: "text-sm", normal: "text-base leading-relaxed", large: "text-lg leading-relaxed" };
+const sizes = {
+  lead: "type-lead",
+  body: "type-body",
+  small: "type-small",
+  caption: "type-caption",
+  label: "type-label",
+  over: "type-over",
+};
 
-// All running text. `written` keeps the line breaks of text that people typed. Use `className` only for spacing.
-export default function Text({ as: Tag = "p", tone = "body", size = "normal", written = false, className = "", children, ...props }) {
+// All running text. `tone`: body (the default), soft for descriptions, muted for details such as dates.
+// `size`: lead (under a page title), body, small, caption, label or over (small capitals above a title).
+// `written` keeps the line breaks of text that people typed. `strong` makes it semibold.
+// Use `className` only for spacing and layout.
+export default function Text({ as: Tag = "p", tone = "body", size = "body", strong = false, written = false, className = "", children, ...props }) {
   return (
-    <Tag className={`break-words ${tones[tone]} ${sizes[size]} ${written ? "whitespace-pre-line" : ""} ${className}`} {...props}>
+    <Tag className={`break-words ${tones[tone]} ${sizes[size]} ${strong ? "font-semibold" : ""} ${written ? "whitespace-pre-line" : ""} ${className}`} {...props}>
       {children}
     </Tag>
   );

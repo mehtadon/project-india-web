@@ -4,9 +4,14 @@ class User < ApplicationRecord
   belongs_to :place
   # Tells volunteers before their events disappear with the account.
   before_destroy(prepend: true) { events.approved.upcoming.each(&:cancel!) }
+  # Ideas already being worked on stay, without a name, because other people's work is in them.
+  before_destroy(prepend: true) { ideas.where(id: IdeaStep.select(:idea_id)).update_all(user_id: nil) }
+  before_destroy(prepend: true) { withdraw_votes }
 
   has_many :sessions, dependent: :destroy
-  has_many :supports, dependent: :destroy
+  has_many :votes, dependent: :delete_all
+  has_many :collaborators, dependent: :destroy
+  has_many :ideas_worked_on, through: :collaborators, source: :idea
   has_many :reports, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :ideas, dependent: :destroy
@@ -18,6 +23,8 @@ class User < ApplicationRecord
 
   # How sure we are that this is one real person. Phone and identity checks come later.
   enum :verification_level, { unverified: 0, email: 1, phone: 2, identity: 3 }, prefix: :verification
+  # Whether they're registered to vote in the area where they live.
+  enum :voter_registration, { here: "here", not_yet: "not_yet", unsure: "unsure" }, prefix: :votes, validate: { allow_nil: true }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.squish }
@@ -32,7 +39,9 @@ class User < ApplicationRecord
   generates_token_for(:email_verification, expires_in: 3.days) { email_address }
 
   def verify_email!
-    verification_email! unless verified?
+    return if verified?
+    verification_email!
+    votes.includes(:idea).each { |vote| vote.idea.recount_votes! }
   end
 
   def verified?
@@ -48,23 +57,37 @@ class User < ApplicationRecord
     admin? || coordinator?
   end
 
-  # One person speaks for one area, so support given in the old area is withdrawn.
-  def move_to!(new_place)
+  # The people who look after an area work on all its ideas, collaborators only on the ones they've taken up.
+  def works_on?(idea)
+    manages?(idea.place) || collaborators.exists?(idea: idea)
+  end
+
+  # Whether they're a candidate now.
+  def standing?
+    candidates.where.not(status: "past").exists?
+  end
+
+  # One person speaks for one area, so votes given in the old area are withdrawn.
+  def move_to!(new_place, voter_registration: nil)
     return if new_place == place
 
     transaction do
       self.coordinator = false
-      supports.joins(:idea).where.not(ideas: { place_id: new_place.id }).find_each(&:destroy!)
-      update!(place: new_place)
+      withdraw_votes
+      update!(place: new_place, voter_registration: voter_registration)
     end
   end
 
   private
+    def withdraw_votes
+      votes.includes(:idea).each { |vote| vote.idea.withdraw_vote!(self) }
+    end
+
     def place_is_an_area
       errors.add(:place, :blank) if place && !place.kind_area?
     end
 
     def manager_is_not_a_candidate
-      errors.add(:base, :candidate) if candidates.where.not(status: "past").exists?
+      errors.add(:base, :candidate) if standing?
     end
 end

@@ -19,7 +19,7 @@ module SampleData
   # Publishes a manifesto of supported ideas by one resident.
   def create_manifesto(place, titles: [ "Fix the drains" ])
     resident = create_user(place: place)
-    ideas = titles.map { |title| create_idea(resident, title: title).tap { |idea| idea.supports.create!(user: resident) } }
+    ideas = titles.map { |title| create_idea(resident, title: title).tap { |idea| idea.vote!(resident, 1) } }
     Manifesto.publish!(place: place, user: nil, idea_ids: ideas.map(&:id))
   end
 

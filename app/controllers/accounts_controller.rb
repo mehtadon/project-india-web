@@ -5,16 +5,19 @@ class AccountsController < ApplicationController
 
   def show
     describe_page title: "Your account"
-    render inertia: "Account", props: { email: current_user.email_address }
+    render inertia: "Account", props: {
+      email: current_user.email_address,
+      workingOn: current_user.ideas_worked_on.includes(:user, place: { parent: :parent }).order(updated_at: :desc).map { |idea| idea_props(idea) }
+    }
   end
 
   def update
     if params[:state_id].present?
       place = chosen_place
       return redirect_to(account_path, inertia: { errors: { place: missing_place } }) unless place
-      current_user.move_to!(place)
+      current_user.move_to!(place, voter_registration: params[:voter_registration].presence)
     else
-      return redirect_with_errors(account_path, current_user) unless current_user.update(params.permit(:name))
+      return redirect_with_errors(account_path, current_user) unless current_user.update(params.permit(:name, :voter_registration))
     end
     redirect_to account_path, notice: t("flash.account_updated")
   rescue ActiveRecord::RecordInvalid => error

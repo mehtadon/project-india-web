@@ -10,9 +10,10 @@ module Props
     def idea_props(idea)
       {
         id: idea.id, title: idea.title, topic: idea.topic, concern: idea.concern, solution: idea.solution,
-        supportsCount: idea.supports_count, commentsCount: idea.comments_count,
-        author: idea.user.name, createdAt: idea.created_at.iso8601, place: place_props(idea.place),
-        mine: idea.user_id == Current.user&.id
+        phase: idea.phase, closed: idea.closed?,
+        supportsCount: idea.supports_count, opposesCount: idea.opposes_count, commentsCount: idea.comments_count,
+        author: idea.user&.name, createdAt: idea.created_at.iso8601, place: place_props(idea.place),
+        mine: idea.user_id.present? && idea.user_id == Current.user&.id
       }
     end
 
@@ -26,7 +27,7 @@ module Props
     def item_props(item)
       {
         id: item.id, position: item.position, title: item.title, topic: item.topic, progress: item.progress,
-        supportsCount: item.supports_count, ideaId: item.idea_id
+        supportsCount: item.supports_count, opposesCount: item.opposes_count, ideaId: item.idea_id
       }
     end
 

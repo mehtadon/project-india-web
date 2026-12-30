@@ -5,8 +5,8 @@ import { t } from "../../lib/i18n";
 
 export default function ThoughtsIndex({ thoughts }) {
   return (
-    <PageContainer>
-      <PageHeader title={t("thoughts.title")} subtitle={t("thoughts.intro")} />
+    <PageContainer className="flex flex-col gap-12">
+      <PageHeader size="display" title={t("thoughts.title")} lead={t("thoughts.intro")} />
       <ThoughtList thoughts={thoughts} />
     </PageContainer>
   );

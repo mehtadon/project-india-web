@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "./Button";
+import Toast from "./Toast";
 import { t } from "../lib/i18n";
 
 // Opens the phone's share menu, or copies the link where there isn't one.
-export default function ShareButton({ title }) {
+export default function ShareButton({ title, variant = "quiet", size = "s" }) {
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 4000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   async function share() {
     const url = window.location.origin + window.location.pathname;
@@ -19,5 +26,10 @@ export default function ShareButton({ title }) {
     }
   }
 
-  return <Button variant="secondary" onClick={share}><span aria-live="polite">{copied ? t("common.copied") : t("common.share")}</span></Button>;
+  return (
+    <>
+      <Button variant={variant} size={size} icon="share" onClick={share}>{t("common.share")}</Button>
+      {copied && <Toast>{t("common.copied")}</Toast>}
+    </>
+  );
 }

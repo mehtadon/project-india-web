@@ -11,9 +11,9 @@ class Manifesto < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
-  # Ideas that can go in: the most supported ones that at least one resident backs.
+  # Ideas that can go in: unfinished ones with more votes for than against.
   def self.choices_for(place)
-    place.ideas.visible.where(supports_count: 1..).ranked.limit(CHOICES)
+    place.ideas.visible.unfinished.where("supports_count > opposes_count").ranked.limit(CHOICES)
   end
 
   # The order always follows resident support. The publisher can leave out repeats but can't reorder.
@@ -22,7 +22,7 @@ class Manifesto < ApplicationRecord
     manifesto = new(place: place, user: user, ideas_count: place.ideas.visible.count, residents_count: place.users.count)
     progress = place.current_manifesto&.items.to_a.to_h { |item| [ item.idea_id, item.progress ] }
     ideas.each.with_index(1) do |idea, position|
-      manifesto.items.build(idea: idea, position: position, progress: progress.fetch(idea.id, "not_started"), **idea.slice(:topic, :title, :concern, :solution, :supports_count).symbolize_keys)
+      manifesto.items.build(idea: idea, position: position, progress: progress.fetch(idea.id, "not_started"), **idea.slice(:topic, :title, :concern, :solution, :supports_count, :opposes_count).symbolize_keys)
     end
     manifesto.tap(&:save!)
   end
