@@ -1,129 +1,48 @@
-# Project India — Web
+# Vote where you live (Project India)
 
-A static React website documenting ideas around improving local governance in India through ward-level citizen participation.
+A web app that helps people vote where they live and raise their area's concerns together. It is generic and meant for all of India: never hardcode a city, ward or election.
 
 ## Stack
 
-- **React 19** (via Vite)
-- **Tailwind CSS v4** (using `@tailwindcss/vite` plugin, no `tailwind.config.js`)
-- **React Router v7** (client-side routing)
-- **No backend, no API, no database** — everything is static
+- Rails 8.1 and MySQL, with React 19 pages served through Inertia.js (no separate API)
+- Tailwind CSS v4 through Vite (no `tailwind.config.js`)
+- Minitest
+
+The old static site is on the `archive/static-site` branch.
 
 ## Commands
 
-- `npm run dev` — start dev server
-- `npm run build` — production build to `dist/`
-- `npm run preview` — preview production build
-- `npm run lint` — run ESLint
+- `bin/dev`: start MySQL, Rails and Vite
+- `bin/rails test`, `npm run lint`, `bin/rubocop`, `bin/brakeman`: checks
+- `bin/rails admin:grant EMAIL=...`: make an account an admin
 
-## Project Structure
+## Where things are
 
 ```
-src/
-  config.js              # Site-wide constants (site name, URLs, nav links)
-  main.jsx               # React entry point
-  App.jsx                # Router setup — add new routes here
-  index.css              # Tailwind import + custom variants
-
-  components/            # Shared, reusable UI components
-    Layout.jsx           # App shell (Header + Outlet + Footer)
-    Header.jsx           # Site header with nav (reads from config.js)
-    Footer.jsx           # Site footer
-    ThemeToggle.jsx      # Dark/light mode toggle (persists to localStorage)
-    PageContainer.jsx    # Standard page wrapper (max-width, padding)
-    PageHeader.jsx       # Page title + optional subtitle
-    CalloutSection.jsx   # Highlighted box for CTAs or announcements
-    Button.jsx           # Primary/secondary button and link variants
-    MarkdownRenderer.jsx # Renders simple markdown strings as React elements
-
-  pages/                 # One file per route — each page is a top-level view
-    Home.jsx
-    Blog.jsx
-    BlogDetail.jsx
-    Join.jsx
-
-  content/               # Static content as markdown files
-    blog/              # One .md file per blog post (auto-loaded)
-
-  data/                  # Data loaders
-    posts.js           # Auto-loads all .md files from content/blog/
-
-  lib/                   # Utility functions
-    parseFrontmatter.js  # Parses YAML frontmatter from markdown strings
+app/controllers/          One controller per resource. Pages render with `render inertia: "Page", props:`
+app/controllers/concerns/props.rb   Turns records into props. Never put an email or help request in public props
+app/models/
+app/frontend/pages/       One file per page, named as in `render inertia:`
+app/frontend/components/  Shared components
+app/frontend/locales/en.json   All text shown on pages, read with t("path.to.text")
+config/locales/en.yml     Messages sent by the server
+content/thoughts/         Blog posts, called "Thoughts" on the site
 ```
+
+## How it works
+
+- Places form a tree: state > city > area. States are seeded. People add missing cities and areas while signing up, and an admin approves, renames or merges them.
+- Each person belongs to one area. They post and support ideas only there, and can comment anywhere. Moving withdraws support given in the old area.
+- Posting needs a verified email. `verification_level` leaves room for phone and identity checks later.
+- Areas waiting for approval are visible only to their residents and admins.
 
 ## Conventions
 
-### Adding a new page
-
-1. Create `src/pages/YourPage.jsx`
-2. Use `PageContainer` as the outer wrapper — it handles max-width and padding
-3. Use `PageHeader` if the page has a title + subtitle pattern
-4. Add a route in `src/App.jsx`
-5. Add a nav entry in `src/config.js` → `NAV_LINKS` (if it should appear in the header)
-
-### Adding a new shared component
-
-Place it in `src/components/`. A shared component should:
-- Accept `children` or clear props — no internal data fetching
-- Include both light and `dark:` Tailwind variants
-- Be stateless where possible
-
-### Dark mode
-
-- Class-based: toggling the `dark` class on `<html>`
-- Configured via `@custom-variant dark` in `index.css`
-- Every visible component must include `dark:` variants for colors, borders, and backgrounds
-- Flash prevention: inline `<script>` in `index.html` reads localStorage before paint
-
-### Styling rules
-
-- Use Tailwind utility classes only — no custom CSS unless absolutely necessary
-- Color palette: **gray scale only** (gray-50 through gray-950, white, black)
-- Do not introduce accent colors or gradients
-- Typography: use Tailwind defaults, keep it simple
-- All pages use `max-w-3xl` centered layout (handled by `PageContainer`)
-
-### Adding a blog post
-
-1. Create a new `.md` file in `src/content/blog/` (filename becomes the URL slug)
-2. Add frontmatter at the top, then write content below:
-
-```md
----
-title: Your Post Title
-description: A short one-liner for the listing page.
-image: https://images.unsplash.com/photo-xxx?w=800&h=400&fit=crop
-date: 2026-04-01
----
-
-Your intro paragraph here.
-
-## A Section Heading
-
-More text here.
-```
-
-3. That's it — no code changes needed. `posts.js` auto-discovers all `.md` files via `import.meta.glob`
-
-Supported markdown: paragraphs, `## headings`, `- bulleted lists`, `1. numbered lists`
-
-### Content architecture
-
-- Blog posts live as individual `.md` files in `src/content/blog/`
-- `src/data/posts.js` auto-loads them at build time using Vite's `import.meta.glob`
-- `src/lib/parseFrontmatter.js` handles frontmatter parsing (no external dependency)
-- Posts are sorted by `date` (newest first)
-
-### External links
-
-- The Reddit community URL is stored in `src/config.js` as `REDDIT_URL` — never hardcode it
-- Use the `Button` component for CTA links (handles `target="_blank"` automatically for external hrefs)
-
-### What NOT to do
-
-- Do not add a backend, API calls, or authentication
-- Do not add complex state management (no Redux, Zustand, etc.)
-- Do not over-abstract — if a pattern appears only once, inline it
-- Do not add colors beyond the gray palette without explicit approval
-- Do not create wrapper components that only pass through props without adding value
+- Text goes in the locale files, not in components.
+- Use `PageContainer`, `PageHeader`, `Field` and `Button` for new pages.
+- Every component needs light and `dark:` styles, and must work from 320px wide.
+- Gray palette only: no accent colours or gradients without approval.
+- Keep it neutral: no party names in the app's own text, and the same treatment for every candidate.
+- Never ask for or store Aadhaar numbers, voter ID numbers or documents.
+- All voting guidance lives in the app. The only outside link is the official site where people must submit the form themselves.
+- Prefer free services, and mention anything that would cost money.

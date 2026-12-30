@@ -1,0 +1,4 @@
+<p>Hello <%= @user.name %>,</p>
+<p>Open this link to verify your email and start sharing ideas for <%= @user.place.name %>:</p>
+<p><%= link_to "Verify my email", verification_url(@token) %></p>
+<p>The link works for 3 days. If you didn't sign up, you can ignore this email.</p>

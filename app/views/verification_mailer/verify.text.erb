@@ -1,0 +1,6 @@
+Hello <%= @user.name %>,
+
+Open this link to verify your email and start sharing ideas for <%= @user.place.name %>:
+<%= verification_url(@token) %>
+
+The link works for 3 days. If you didn't sign up, you can ignore this email.

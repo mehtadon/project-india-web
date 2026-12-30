@@ -1,0 +1,25 @@
+# Development and test use the local MySQL from docker-compose.yml.
+# Production reads DATABASE_URL, for example:
+#   mysql2://user:password@host:4000/project_india?ssl_mode=verify_identity&sslca=/etc/ssl/certs/ca-certificates.crt
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: root
+  password:
+  host: <%= ENV.fetch("DB_HOST") { "127.0.0.1" } %>
+  port: <%= ENV.fetch("DB_PORT") { 3307 } %>
+
+development:
+  <<: *default
+  database: project_india_development
+
+test:
+  <<: *default
+  database: project_india_test
+
+production:
+  adapter: mysql2
+  encoding: utf8mb4
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  url: <%= ENV["DATABASE_URL"] %>
