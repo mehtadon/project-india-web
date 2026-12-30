@@ -1,10 +1,15 @@
-export default function PageHeader({ title, subtitle }) {
+import Heading from "./Heading";
+import Text from "./Text";
+import TextLink from "./TextLink";
+
+// The top of every page. `back` is { to, label }, and children go under the title.
+export default function PageHeader({ title, subtitle, back, children }) {
   return (
-    <div className="mb-8">
-      <h1 className="mb-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-        {title}
-      </h1>
-      {subtitle && <p className="text-gray-600 dark:text-gray-400">{subtitle}</p>}
-    </div>
+    <header className="mb-8">
+      {back && <Text tone="muted" size="small" className="mb-2"><TextLink to={back.to} small>{back.label}</TextLink></Text>}
+      <Heading level={1}>{title}</Heading>
+      {subtitle && <Text tone="muted" className="mt-2">{subtitle}</Text>}
+      {children && <div className="mt-2">{children}</div>}
+    </header>
   );
 }

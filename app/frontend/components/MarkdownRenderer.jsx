@@ -1,4 +1,6 @@
-const textClass = "text-gray-700 dark:text-gray-300";
+import BulletList from "./BulletList";
+import Heading from "./Heading";
+import Text from "./Text";
 
 // Turns **bold** and *italic* into elements.
 function inline(text) {
@@ -9,25 +11,13 @@ function inline(text) {
   });
 }
 
+const listItems = (text, marker) => text.split("\n").map((line) => inline(line.replace(marker, "")));
+
 function Block({ text }) {
-  if (text.startsWith("## ")) {
-    return <h2 className="mb-3 mt-8 text-xl font-semibold text-gray-900 dark:text-gray-100">{inline(text.slice(3))}</h2>;
-  }
-  if (text.startsWith("- ")) {
-    return (
-      <ul className={`mb-4 list-disc space-y-1 pl-6 ${textClass}`}>
-        {text.split("\n").map((line, i) => <li key={i}>{inline(line.replace(/^- /, ""))}</li>)}
-      </ul>
-    );
-  }
-  if (/^\d+\. /.test(text)) {
-    return (
-      <ol className={`mb-4 list-decimal space-y-1 pl-6 ${textClass}`}>
-        {text.split("\n").map((line, i) => <li key={i}>{inline(line.replace(/^\d+\. /, ""))}</li>)}
-      </ol>
-    );
-  }
-  return <p className={`mb-4 leading-relaxed ${textClass}`}>{inline(text)}</p>;
+  if (text.startsWith("## ")) return <Heading className="mt-8 mb-3">{inline(text.slice(3))}</Heading>;
+  if (text.startsWith("- ")) return <BulletList items={listItems(text, /^- /)} className="mb-4" />;
+  if (/^\d+\. /.test(text)) return <BulletList ordered items={listItems(text, /^\d+\. /)} className="mb-4" />;
+  return <Text className="mb-4">{inline(text)}</Text>;
 }
 
 // Supports paragraphs, "## headings", "- lists", "1. lists", **bold** and *italic*.

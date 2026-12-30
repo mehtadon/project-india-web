@@ -34,6 +34,22 @@ class ApplicationController < ActionController::Base
       redirect_back_or_to root_path, alert: t("flash.verify_first")
     end
 
+    # Residents decide for their own area.
+    def require_resident_of(place)
+      redirect_back_or_to place_path(place), alert: t("flash.not_a_resident") unless current_user.place_id == place.id
+    end
+
+    # Everyone else sees an ordinary "not found" page.
+    def require_manager_of(place)
+      raise ActiveRecord::RecordNotFound unless current_user.manages?(place)
+    end
+
+    def find_visible_place(id)
+      place = Place.kind_area.find(id)
+      raise ActiveRecord::RecordNotFound unless place.visible_to?(current_user)
+      place
+    end
+
     def redirect_with_errors(path, record)
       redirect_to path, inertia: { errors: record.errors.to_hash(true).transform_values(&:first) }
     end

@@ -16,15 +16,23 @@ class PlacesController < ApplicationController
   end
 
   def show
-    place = Place.kind_area.find(params[:id])
-    raise ActiveRecord::RecordNotFound unless place.visible_to?(current_user)
-
+    place = find_visible_place(params[:id])
     ideas, pages = paginate(place.ideas.visible.ranked.includes(:user, place: { parent: :parent }))
     describe_page title: "Ideas for #{place.full_name}",
       description: "See what people in #{place.name} want, support it, and add your own idea."
     render inertia: "Places/Show", props: {
       place: place_props(place), ideas: ideas.map { |idea| idea_props(idea) }, pages: pages,
-      residentsCount: place.users.count
+      residentsCount: place.users.count, manages: current_user&.manages?(place) || false
     }
+  end
+
+  # Short address for "my own area", used where we don't know who is reading.
+  def mine
+    return redirect_to(ideas_path) unless current_user
+    case params[:section]
+    when "manifesto" then redirect_to place_manifesto_path(current_user.place)
+    when "candidates" then redirect_to place_candidates_path(current_user.place)
+    else redirect_to place_path(current_user.place)
+    end
   end
 end

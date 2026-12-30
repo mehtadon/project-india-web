@@ -13,3 +13,12 @@ export function t(path, values = {}) {
 export function formatDate(value) {
   return new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
+
+// Events happen in India, so their times are always shown in Indian time.
+export function formatDateTime(value) {
+  return new Date(value).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+}
+
+export function formatTime(value) {
+  return new Date(value).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+}

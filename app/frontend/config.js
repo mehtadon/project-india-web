@@ -5,6 +5,7 @@ export const NAV_LINKS = [
   { label: "nav.plan", path: "/#plan" },
   { label: "nav.shift", path: "/shift-your-vote" },
   { label: "nav.ideas", path: "/ideas" },
+  { label: "nav.events", path: "/events" },
   { label: "nav.thoughts", path: "/thoughts" },
 ];
 

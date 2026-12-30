@@ -26,6 +26,8 @@ bin/rails admin:grant EMAIL=you@example.com
 
 The admin page is at `/admin`.
 
+To explore with made-up people, a manifesto, candidates and events, run `bin/rails sample:load`. It prints which accounts you can sign in with.
+
 ## Check your changes
 
 ```sh

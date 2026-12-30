@@ -1,6 +1,6 @@
 import { useForm } from "@inertiajs/react";
-import Button from "../../components/Button";
 import Field from "../../components/Field";
+import Form from "../../components/Form";
 import PageContainer from "../../components/PageContainer";
 import PageHeader from "../../components/PageHeader";
 import { t } from "../../lib/i18n";
@@ -11,10 +11,9 @@ export default function NewPassword() {
   return (
     <PageContainer>
       <PageHeader title={t("auth.resetTitle")} subtitle={t("auth.resetIntro")} />
-      <form onSubmit={(e) => { e.preventDefault(); post("/passwords"); }} className="max-w-md space-y-5">
+      <Form onSubmit={() => post("/passwords")} submit={t("auth.sendLink")} processing={processing} width="narrow">
         <Field label={t("auth.email")} type="email" autoComplete="username" required value={data.email_address} onChange={(e) => setData("email_address", e.target.value)} />
-        <Button type="submit" disabled={processing} className="w-full">{t("auth.sendLink")}</Button>
-      </form>
+      </Form>
     </PageContainer>
   );
 }

@@ -1,18 +1,18 @@
-import { Link } from "@inertiajs/react";
+import Actions from "../../components/Actions";
 import MarkdownRenderer from "../../components/MarkdownRenderer";
 import PageContainer from "../../components/PageContainer";
 import PageHeader from "../../components/PageHeader";
+import Photo from "../../components/Photo";
 import ShareButton from "../../components/ShareButton";
 import { formatDate, t } from "../../lib/i18n";
 
 export default function ThoughtShow({ thought }) {
   return (
     <PageContainer>
-      <Link href="/thoughts" className="mb-6 inline-block text-sm text-gray-600 underline dark:text-gray-400">{t("thoughts.back")}</Link>
-      {thought.image && <img src={thought.image} alt="" className="mb-8 w-full rounded-lg" />}
-      <PageHeader title={thought.title} subtitle={formatDate(thought.date)} />
+      <PageHeader back={{ to: "/thoughts", label: t("thoughts.back") }} title={thought.title} subtitle={formatDate(thought.date)} />
+      {thought.image && <Photo src={thought.image} alt="" />}
       <MarkdownRenderer content={thought.content} />
-      <div className="mt-8"><ShareButton title={thought.title} /></div>
+      <Actions className="mt-8"><ShareButton title={thought.title} /></Actions>
     </PageContainer>
   );
 }

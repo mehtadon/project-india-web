@@ -13,6 +13,18 @@ en:
       idea:
         concern: The concern
         solution: The solution
+      candidate:
+        statement: About you
+      progress_update:
+        body: The update
+        source_url: The link
+      event:
+        starts_at: Start time
+        ends_at: End time
+        location: Place
+        capacity: Number of volunteers
+      question:
+        body: The question
     errors:
       models:
         user:
@@ -20,6 +32,21 @@ en:
             place:
               required: "must be chosen or added"
               blank: "must be chosen or added"
+            base:
+              candidate: "This person is a candidate, so they can't look after an area."
+        candidate:
+          already_a_candidate: "You're already listed as a candidate."
+          coordinator: "People who look after an area can't be candidates."
+        progress_update:
+          attributes:
+            source_url:
+              web_address: "must start with http:// or https://"
+        event:
+          attributes:
+            starts_at:
+              past: "must be in the future"
+            ends_at:
+              before_start: "must be after the start time"
         support:
           not_a_resident: "Only people who live in this area can support its ideas."
         help_request:
@@ -51,9 +78,45 @@ en:
     wrong_password: "is not correct"
     not_a_resident: "You can only do this in the area where you live."
     saved: "Saved."
+    manifesto_published: "The manifesto is published."
+    manifesto_withdrawn: "The manifesto is withdrawn."
+    manifesto_kept: "Candidates or residents have already responded, so it can't be withdrawn."
+    manifesto_empty: "Choose between 1 and 10 ideas."
+    candidate_applied: "Thank you. We'll check your details before your page goes live."
+    candidate_listed: "The candidate is listed."
+    candidate_updated: "Your page is updated."
+    answers_saved: "Your answers are published."
+    question_asked: "Your question is posted."
+    question_answered: "Your answer is posted."
+    update_posted: "Your update is posted."
+    post_deleted: "Deleted."
+    event_sent: "Thank you. Your event will be listed once it's checked."
+    event_full: "Sorry, this event isn't taking volunteers any more."
+    event_joined: "You're in. Thank you for volunteering!"
+    event_left: "You're no longer signed up."
+    event_cancelled: "The event is cancelled. Volunteers have been told by email."
+    coordinator_added: "They can now look after their area."
+    coordinator_removed: "They no longer look after their area."
+    no_such_account: "No account uses that email."
   passwords_mailer:
     reset:
       subject: "Reset your password"
   verification_mailer:
     verify:
       subject: "Verify your email"
+  notice_mailer:
+    candidate_approved:
+      subject: "Your candidate page is live"
+      body: "Your candidate page for %{title} is live. You can now answer the area's manifesto and its residents' questions."
+    candidate_declined:
+      subject: "Your candidate page wasn't approved"
+      body: "We couldn't confirm your candidate page for %{title}, so it wasn't published. If you think this is a mistake, please write to us through Get help."
+    event_approved:
+      subject: "Your event is listed: %{title}"
+      body: "Your event \"%{title}\" is listed, and people can sign up to volunteer."
+    event_declined:
+      subject: "Your event wasn't listed: %{title}"
+      body: "Your event \"%{title}\" wasn't listed. You're welcome to change it and send it again."
+    event_cancelled:
+      subject: "Event cancelled: %{title}"
+      body: "The event \"%{title}\" that you signed up for is cancelled. Thank you for offering to help."

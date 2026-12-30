@@ -1,9 +1,12 @@
 class Admin::DashboardController < Admin::BaseController
+  include ModerationQueue
+
   def show
     describe_page title: "Admin"
     render inertia: "Admin", props: {
       counts: { people: User.count, ideas: Idea.count, areas: Place.approved.kind_area.count },
-      places: pending_places, reported: reported, hidden: hidden, helpRequests: help_requests
+      places: pending_places, reported: reported_posts, hidden: hidden_posts, helpRequests: help_requests,
+      waiting: waiting, coordinators: coordinators
     }
   end
 
@@ -17,25 +20,19 @@ class Admin::DashboardController < Admin::BaseController
       end
     end
 
-    def reported
-      Report.group(:reportable_type, :reportable_id).order(Arel.sql("COUNT(*) DESC")).limit(100).count
-        .filter_map do |(type, id), count|
-          record = type.constantize.visible.find_by(id: id)
-          content_props(record).merge(reports: count) if record
-        end
+    # Areas with candidates or events to check.
+    def waiting
+      candidates = Candidate.visible.pending.group(:place_id).count
+      events = Event.visible.pending.group(:place_id).count
+      Place.where(id: candidates.keys | events.keys).includes(parent: :parent).order(:name).map do |place|
+        place_props(place).merge(candidatesCount: candidates.fetch(place.id, 0), eventsCount: events.fetch(place.id, 0))
+      end
     end
 
-    def hidden
-      [ Idea, Comment ].flat_map { |model| model.where.not(hidden_at: nil).order(hidden_at: :desc).limit(25).to_a }
-        .map { |record| content_props(record) }
-    end
-
-    def content_props(record)
-      idea = record.is_a?(Comment) ? record.idea : record
-      {
-        type: record.model_name.element, id: record.id, author: record.user.name, ideaId: idea.id,
-        text: record.is_a?(Comment) ? record.body : "#{record.title}\n#{record.concern}\n#{record.solution}".strip
-      }
+    def coordinators
+      User.where(coordinator: true).includes(place: { parent: :parent }).order(:name).map do |user|
+        { id: user.id, name: user.name, place: place_props(user.place) }
+      end
     end
 
     def help_requests

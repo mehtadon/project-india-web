@@ -1,9 +1,18 @@
-export default function CalloutSection({ title, description, children }) {
+import Actions from "./Actions";
+import Card from "./Card";
+import Heading from "./Heading";
+import Text from "./Text";
+
+// Asks the reader to do something. The children are its buttons, and `note` goes under them.
+export default function CalloutSection({ title, description, note, children }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center sm:p-8 dark:border-gray-800 dark:bg-gray-900">
-      <h2 className="mb-2 text-xl font-semibold text-gray-900 dark:text-gray-100">{title}</h2>
-      <p className="mb-5 text-gray-600 dark:text-gray-400">{description}</p>
-      {children}
-    </section>
+    <Card as="section" quiet className="mt-10">
+      <div className="py-4 text-center">
+        <Heading>{title}</Heading>
+        <Text tone="muted" className="mt-2 mb-5">{description}</Text>
+        <Actions center>{children}</Actions>
+        {note && <Text tone="muted" size="small" className="mt-4">{note}</Text>}
+      </div>
+    </Card>
   );
 }

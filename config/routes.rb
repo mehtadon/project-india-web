@@ -8,12 +8,35 @@ Rails.application.routes.draw do
 
   resources :places, only: %i[index show] do
     get :options, on: :collection
+    resource :manifesto, only: %i[show create]
+    resource :management, only: :show, path: "manage"
+    resources :candidates, only: %i[index new create]
+    resources :listed_candidates, only: :create
+    resources :events, only: :index
   end
+  get "my-area(/:section)" => "places#mine", as: :my_area
+
   resources :ideas, only: %i[index new create show destroy] do
     resource :support, only: %i[create destroy]
     resources :comments, only: %i[create destroy], shallow: true
   end
+
+  resources :manifestos, only: %i[show destroy]
+  resources :manifesto_items, only: :show, path: "demands" do
+    resources :progress_updates, only: %i[create destroy], path: "updates", shallow: true
+  end
+  resources :candidates, only: %i[show edit update] do
+    resource :decision, only: :update, controller: "candidate_decisions"
+    resources :questions, only: %i[create update destroy], shallow: true
+  end
+  resources :events, only: %i[index new create show] do
+    resource :decision, only: :update, controller: "event_decisions"
+    resource :signup, only: %i[create destroy], controller: "event_signups"
+    resource :cancellation, only: :create, controller: "event_cancellations"
+  end
+
   resources :reports, only: :create
+  resources :moderations, only: :create
 
   resource :registration, only: %i[new create], path: "sign-up", path_names: { new: "" }
   resource :session, only: %i[new create destroy], path: "sign-in", path_names: { new: "" }
@@ -26,7 +49,7 @@ Rails.application.routes.draw do
     resources :places, only: :update do
       post :merge, on: :member
     end
-    resources :moderations, only: :create
+    resources :coordinators, only: %i[create destroy]
     resources :help_requests, only: %i[update destroy]
   end
 

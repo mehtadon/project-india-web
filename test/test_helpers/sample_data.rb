@@ -16,6 +16,22 @@ module SampleData
     user.ideas.create!(place: user.place, title: "Fix the drains", topic: "water", concern: "The road floods.", **attributes)
   end
 
+  # Publishes a manifesto of supported ideas by one resident.
+  def create_manifesto(place, titles: [ "Fix the drains" ])
+    resident = create_user(place: place)
+    ideas = titles.map { |title| create_idea(resident, title: title).tap { |idea| idea.supports.create!(user: resident) } }
+    Manifesto.publish!(place: place, user: nil, idea_ids: ideas.map(&:id))
+  end
+
+  def create_candidate(place, user: create_user(place: place), status: "approved", **attributes)
+    place.candidates.create!(name: "Leela", user: user, status: status, **attributes)
+  end
+
+  def create_event(user, status: "approved", **attributes)
+    user.events.create!(place: user.place, title: "Clean the park", description: "Bring gloves.", organiser: "Residents", location: "Gate 1",
+      starts_at: 2.days.from_now, ends_at: 2.days.from_now + 2.hours, status: status, **attributes)
+  end
+
   def log_in(user)
     post session_path, params: { email_address: user.email_address, password: PASSWORD }
     assert_response :redirect

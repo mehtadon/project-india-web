@@ -1,8 +1,10 @@
-import { Link, useForm } from "@inertiajs/react";
-import Button from "../components/Button";
+import { useForm } from "@inertiajs/react";
 import Field from "../components/Field";
+import Form from "../components/Form";
 import PageContainer from "../components/PageContainer";
 import PageHeader from "../components/PageHeader";
+import Text from "../components/Text";
+import TextLink from "../components/TextLink";
 import { t } from "../lib/i18n";
 
 export default function SignIn() {
@@ -12,15 +14,14 @@ export default function SignIn() {
   return (
     <PageContainer>
       <PageHeader title={t("auth.signInTitle")} />
-      <form onSubmit={(e) => { e.preventDefault(); post("/sign-in"); }} className="max-w-md space-y-5">
+      <Form onSubmit={() => post("/sign-in")} submit={t("auth.signIn")} processing={processing} width="narrow">
         <Field label={t("auth.email")} {...bind("email_address")} type="email" autoComplete="username" required />
         <Field label={t("auth.password")} {...bind("password")} type="password" autoComplete="current-password" maxLength={72} required />
-        <Button type="submit" disabled={processing} className="w-full">{t("auth.signIn")}</Button>
-        <p className="flex flex-wrap justify-between gap-2 text-sm text-gray-600 dark:text-gray-400">
-          <span>{t("auth.noAccount")} <Link href="/sign-up" className="underline">{t("auth.signUp")}</Link></span>
-          <Link href="/passwords/new" className="underline">{t("auth.forgot")}</Link>
-        </p>
-      </form>
+      </Form>
+      <Text as="div" tone="muted" size="small" className="mt-5 flex max-w-md flex-wrap justify-between gap-2">
+        <span>{t("auth.noAccount")} <TextLink to="/sign-up">{t("auth.signUp")}</TextLink></span>
+        <TextLink to="/passwords/new">{t("auth.forgot")}</TextLink>
+      </Text>
     </PageContainer>
   );
 }
