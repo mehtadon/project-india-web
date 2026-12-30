@@ -46,10 +46,26 @@ class AccountsTest < ActionDispatch::IntegrationTest
 
   test "a failed sign-up leaves no account and no new area" do
     assert_no_difference [ "User.count", "Place.count" ] do
-      sign_up(password: "short", area_id: "", area_name: "Ward 9")
+      sign_up(password: "short", city_id: "", city_name: "New Town", area_id: "", area_name: "Ward 9")
     end
     follow_redirect!
     assert_match "too short", props.dig("errors", "password")
+  end
+
+  test "an area can't be typed in a city that lists its areas" do
+    assert_no_difference [ "User.count", "Place.count" ] do
+      sign_up(area_id: "", area_name: "Somewhere Else")
+    end
+    follow_redirect!
+    assert_equal "Area must be chosen or added", props.dig("errors", "place")
+  end
+
+  test "an area can be typed in a listed city that has none yet" do
+    city = @area.parent.parent.children.create!(name: "Quiet Town", kind: "city", status: "approved")
+    sign_up(city_id: city.id, area_id: "", area_name: "Old Market")
+    place = User.find_by!(email_address: "ravi@example.com").place
+    assert_equal "Old Market, Quiet Town, Karnataka", place.full_name
+    assert place.pending?
   end
 
   test "an area is needed" do

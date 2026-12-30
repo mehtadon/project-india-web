@@ -11,8 +11,8 @@ class PlacesController < ApplicationController
 
   # The approved places inside one parent, or the states when no parent is given.
   def options
-    places = Place.approved.where(parent_id: params[:parent_id].presence).order(:name)
-    render json: places.map { |place| { id: place.id, name: place.name } }
+    places = Place.approved.where(parent_id: params[:parent_id].presence).pluck(:id, :name).sort_by { |_, name| Place.sort_key(name) }
+    render json: places.map { |id, name| { id: id, name: name } }
   end
 
   def show

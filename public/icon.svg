@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The site's mark, as in Brand.jsx: a fingertip with the ink line put on it at the polling booth.
+       It sits on a dark tile so it shows on light and dark tab bars alike. -->
+  <clipPath id="tile"><rect width="32" height="32" rx="7"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="32" height="32" fill="#121215"/>
+    <path d="M7.5 34V15.5a8.5 8.5 0 0 1 17 0V34" fill="none" stroke="#f2f2f4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M16 10.2v10.6" fill="none" stroke="#a08bff" stroke-width="4.4" stroke-linecap="round"/>
+  </g>
+</svg>

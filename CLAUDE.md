@@ -15,7 +15,7 @@ The old static site is on the `archive/static-site` branch.
 - `bin/dev`: start MySQL, Rails and Vite
 - `bin/rails test`, `npm run lint`, `bin/rubocop`, `bin/brakeman`: checks
 - `bin/rails admin:grant EMAIL=...`: make an account an admin
-- `bin/rails places:import [FILE=...] [DRY_RUN=1]`: add the states, cities and areas in `db/data/places.csv` or another CSV. `bin/rails db:seed` runs it too
+- `bin/rails places:import [FILE=...] [DRY_RUN=1]`: add the states, cities and wards in `db/data/places.csv` and `db/data/wards.csv`, or in another CSV. `bin/rails db:seed` runs it too
 - `bin/rails sample:load`: add made-up people, a manifesto, candidates and events to a development database
 
 ## Where things are
@@ -30,11 +30,12 @@ app/frontend/locales/en.json   All text shown on pages, read with t("path.to.tex
 config/locales/en.yml     Messages sent by the server
 content/thoughts/         Blog posts, called "Thoughts" on the site
 db/data/places.csv        States and cities to import. A city is a municipal corporation, or a capital that isn't one
+db/data/wards.csv         Each city's wards, from the Local Government Directory (lgdirectory.gov.in) and, for Delhi, its State Election Commission
 ```
 
 ## How it works
 
-- Places form a tree: state > city > area. States and cities are imported from `db/data/places.csv`. People add missing cities and areas while signing up, and an admin approves, renames or merges them.
+- Places form a tree: state > city > area. States and cities are imported from `db/data/places.csv`, and each city's wards from `db/data/wards.csv`. Wards without a name in the source are called "Ward 12". People choose their ward from the list. They type a city only when it isn't listed, and an area only in a city with no areas listed, and an admin approves, renames or merges what they typed.
 - Each person belongs to one area. They post and vote on ideas only there, and can comment anywhere. Moving withdraws votes given in the old area.
 - A post is an idea that makes the area better, never a "complaint". Each person has one vote, for or against, changed only through `Idea#vote!`. Votes count once the email is verified. Visitors can vote first and sign up after (`PendingVote`).
 - An idea's phase is `open`, `taken_up`, `filed`, `in_progress`, `done`, `stuck` or `declined`. People move it by hand, never the app, by adding an `IdeaStep` with an optional story. `stuck` and `declined` need a reason.

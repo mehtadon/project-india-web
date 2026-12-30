@@ -1,4 +1,5 @@
 # Reads the area someone picked from the lists, or adds the names they typed.
+# An area can be typed only in a city with no areas listed, such as one that was just typed itself.
 module ChoosesPlace
   private
     def chosen_place
@@ -9,6 +10,9 @@ module ChoosesPlace
 
     def pick(parent, id, name)
       return if parent.nil?
-      id.present? ? parent.children.approved.find_by(id: id) : Place.find_or_suggest(parent: parent, name: name)
+      return parent.children.approved.find_by(id: id) if id.present?
+      return if parent.kind_city? && parent.children.approved.exists?
+
+      Place.find_or_suggest(parent: parent, name: name)
     end
 end
