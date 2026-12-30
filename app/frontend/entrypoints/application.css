@@ -4,3 +4,279 @@
 @source "../../views";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Ink Line. Every colour has a light value here and a dark value under .dark,
+   so a component that uses these tokens works in both without `dark:` classes.
+   Values and jobs are in docs/design.md. */
+:root {
+  --page: #ffffff;
+  --subtle: #f7f7f8;
+  --muted: #eeeef0;
+  --inverse: #18181c;
+  --line: #e4e4e7;
+  --line-strong: #cdcdd2;
+  --line-input: #8c8c94;
+  --fg: #121215;
+  --fg-2: #52525b;
+  --fg-3: #6b6b74;
+  --fg-off: #a1a1aa;
+  --fg-inverse: #ffffff;
+  --ink: #5235c8;
+  --ink-hover: #4328a8;
+  --on-ink: #ffffff;
+  --ink-text: #4a2ebf;
+  --ink-soft: #f1edfd;
+  --ink-line: #cfc4f5;
+  --ink-ring: rgb(82 53 200 / 0.22);
+  --danger: #b4232f;
+  --danger-hover: #951b26;
+  --on-danger: #ffffff;
+  --danger-soft: #fdeeef;
+  --danger-line: #f2bdc1;
+  --caution: #8a5300;
+  --caution-soft: #fff5e0;
+  --caution-line: #eed39f;
+  --scrim: rgb(15 15 18 / 0.5);
+  --elevation-1: 0 1px 2px rgb(18 18 21 / 0.06), 0 1px 3px rgb(18 18 21 / 0.05);
+  --elevation-2: 0 12px 32px -8px rgb(18 18 21 / 0.16), 0 2px 6px rgb(18 18 21 / 0.06);
+  --elevation-3: 0 32px 80px -12px rgb(18 18 21 / 0.32);
+}
+
+/* `.contrast` turns one band dark on a light page, and a little lighter on a dark one. */
+.dark,
+.contrast {
+  --page: #0f0f12;
+  --subtle: #17171b;
+  --muted: #222227;
+  --inverse: #f2f2f4;
+  --line: #2a2a30;
+  --line-strong: #3a3a42;
+  --line-input: #6b6b75;
+  --fg: #f2f2f4;
+  --fg-2: #b0b0b9;
+  --fg-3: #8e8e98;
+  --fg-off: #5a5a63;
+  --fg-inverse: #0f0f12;
+  --ink: #a08bff;
+  --ink-hover: #b6a6ff;
+  --on-ink: #0f0f12;
+  --ink-text: #b3a2ff;
+  --ink-soft: #1e1934;
+  --ink-line: #3b3170;
+  --ink-ring: rgb(160 139 255 / 0.3);
+  --danger: #ff8c8c;
+  --danger-hover: #ffa6a6;
+  --on-danger: #0f0f12;
+  --danger-soft: #2b1416;
+  --danger-line: #5c2328;
+  --caution: #f2c46d;
+  --caution-soft: #251d0f;
+  --caution-line: #4d3b17;
+  --scrim: rgb(0 0 0 / 0.6);
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.5);
+  --elevation-2: 0 12px 32px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+  --elevation-3: 0 32px 80px -12px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+.dark .contrast {
+  --page: #1a1a1f;
+  --subtle: #222227;
+  --muted: #2a2a30;
+  --line: #34343b;
+}
+
+@theme {
+  /* Only the colours of the design: no Tailwind palette to reach for by accident. */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --font-display: "Anek Latin Variable", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Mukta", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+@theme inline {
+  --color-white: #ffffff;
+  --color-page: var(--page);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-inverse: var(--inverse);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-input: var(--line-input);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-off: var(--fg-off);
+  --color-fg-inverse: var(--fg-inverse);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-on-ink: var(--on-ink);
+  --color-ink-text: var(--ink-text);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-line: var(--ink-line);
+  --color-ink-ring: var(--ink-ring);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-on-danger: var(--on-danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-caution-line: var(--caution-line);
+  --color-scrim: var(--scrim);
+  --shadow-1: var(--elevation-1);
+  --shadow-2: var(--elevation-2);
+  --shadow-3: var(--elevation-3);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: 17px;
+    line-height: 28px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--ink-line);
+  }
+  /* Room for the header when a link jumps to a section. */
+  [id] {
+    scroll-margin-top: 24px;
+  }
+}
+
+/* The type scale. Headings and numbers use Anek Latin, slightly narrow; text uses Mukta.
+   Components use these through Heading, Text and Count, never pages. */
+@utility type-d1 {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 46px;
+  font-weight: 700;
+  font-stretch: 87.5%;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  @media (width >= 40rem) { font-size: 60px; line-height: 62px; }
+  @media (width >= 64rem) { font-size: 80px; line-height: 80px; }
+}
+@utility type-d2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 700;
+  font-stretch: 87.5%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  @media (width >= 40rem) { font-size: 44px; line-height: 48px; }
+  @media (width >= 64rem) { font-size: 56px; line-height: 58px; }
+}
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 650;
+  font-stretch: 92%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  @media (width >= 40rem) { font-size: 36px; line-height: 42px; }
+  @media (width >= 64rem) { font-size: 44px; line-height: 50px; }
+}
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 650;
+  font-stretch: 92%;
+  text-wrap: balance;
+  @media (width >= 40rem) { font-size: 28px; line-height: 34px; }
+}
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  text-wrap: balance;
+  @media (width >= 40rem) { font-size: 22px; line-height: 28px; }
+}
+@utility type-h4 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+@utility type-lead {
+  font-size: 19px;
+  line-height: 30px;
+  text-wrap: pretty;
+  @media (width >= 40rem) { font-size: 21px; line-height: 33px; }
+}
+@utility type-body {
+  font-size: 17px;
+  line-height: 28px;
+  text-wrap: pretty;
+}
+@utility type-small {
+  font-size: 15px;
+  line-height: 24px;
+}
+@utility type-caption {
+  font-size: 13px;
+  line-height: 20px;
+}
+@utility type-label {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+@utility type-label-s {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+@utility type-over {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@utility type-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Draws the ink line of the brand mark once, unless the reader prefers less motion. */
+@keyframes ink-draw {
+  from { stroke-dashoffset: 1; }
+}
+@utility animate-ink-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: ink-draw 1.2s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+  }
+}

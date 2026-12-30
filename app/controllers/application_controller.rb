@@ -2,13 +2,16 @@ class ApplicationController < ActionController::Base
   include Authentication
   include Props
 
+  # Fewer people than this, and a count could reveal what one person told us.
+  SMALL_GROUP = 5
+
   before_action :resume_session
 
   inertia_share do
     {
       currentUser: current_user && {
         id: current_user.id, name: current_user.name, admin: current_user.admin?,
-        verified: current_user.verified?, place: place_props(current_user.place)
+        verified: current_user.verified?, voterRegistration: current_user.voter_registration, place: place_props(current_user.place)
       },
       flash: { notice: flash.notice, alert: flash.alert },
       pageTitle: @page_title
@@ -32,6 +35,22 @@ class ApplicationController < ActionController::Base
     def require_verified_user
       return if current_user.verified?
       redirect_back_or_to root_path, alert: t("flash.verify_first")
+    end
+
+    # Residents decide for their own area.
+    def require_resident_of(place)
+      redirect_back_or_to place_path(place), alert: t("flash.not_a_resident") unless current_user.place_id == place.id
+    end
+
+    # Everyone else sees an ordinary "not found" page.
+    def require_manager_of(place)
+      raise ActiveRecord::RecordNotFound unless current_user.manages?(place)
+    end
+
+    def find_visible_place(id)
+      place = Place.kind_area.find(id)
+      raise ActiveRecord::RecordNotFound unless place.visible_to?(current_user)
+      place
     end
 
     def redirect_with_errors(path, record)

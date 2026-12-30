@@ -6,6 +6,9 @@ class Place < ApplicationRecord
   has_many :children, class_name: "Place", foreign_key: :parent_id, dependent: :restrict_with_error, inverse_of: :parent
   has_many :users, dependent: :restrict_with_error
   has_many :ideas, dependent: :restrict_with_error
+  has_many :manifestos, dependent: :restrict_with_error
+  has_many :candidates, dependent: :restrict_with_error
+  has_many :events, dependent: :restrict_with_error
 
   enum :kind, KINDS.index_by(&:itself), prefix: true
   enum :status, { pending: "pending", approved: "approved" }
@@ -34,6 +37,10 @@ class Place < ApplicationRecord
     approved? || (user.present? && (user.admin? || user.place_id == id))
   end
 
+  def current_manifesto
+    manifestos.newest_first.first
+  end
+
   # Approving an area also approves the city it was suggested with.
   def approve!
     transaction do
@@ -52,7 +59,7 @@ class Place < ApplicationRecord
         twin ? child.merge_into!(twin) : child.update!(parent: target)
       end
       users.update_all(place_id: target.id)
-      ideas.update_all(place_id: target.id)
+      [ ideas, manifestos, candidates, events ].each { |records| records.update_all(place_id: target.id) }
       reload.destroy!
     end
   end

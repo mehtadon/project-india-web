@@ -1,11 +1,4 @@
-# States and union territories. Cities and areas are added by people as they join.
-[
-  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",
-  "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
-  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
-  "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
-  "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi",
-  "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
-].each do |name|
-  Place.find_or_create_by!(parent: nil, name: name) { |place| place.assign_attributes(kind: "state", status: "approved") }
-end
+# States, union territories and their cities come from db/data/places.csv. Areas are added by people as they join.
+result = PlaceImport.new(Rails.root.join("db/data/places.csv")).run
+abort "The places file has problems:\n#{result.errors.join("\n")}" unless result.ok?
+puts "Places: #{result.added} added, #{result.approved} approved, #{result.unchanged} already there."

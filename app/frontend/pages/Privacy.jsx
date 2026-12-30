@@ -1,17 +1,25 @@
 import PageContainer from "../components/PageContainer";
 import PageHeader from "../components/PageHeader";
+import Section from "../components/Section";
+import SideIndex from "../components/SideIndex";
+import Text from "../components/Text";
 import { t } from "../lib/i18n";
 
 export default function Privacy() {
+  const sections = t("privacy.sections").map((section, i) => ({ ...section, id: `privacy-${i + 1}` }));
+
   return (
-    <PageContainer>
-      <PageHeader title={t("privacy.title")} subtitle={t("privacy.intro")} />
-      {t("privacy.sections").map((section) => (
-        <section key={section.title} className="mb-6">
-          <h2 className="mb-1 text-lg font-semibold text-gray-900 dark:text-gray-100">{section.title}</h2>
-          <p className="leading-relaxed text-gray-700 dark:text-gray-300">{section.body}</p>
-        </section>
-      ))}
+    <PageContainer className="flex flex-col gap-12">
+      <PageHeader size="display" title={t("privacy.title")} lead={t("privacy.intro")} />
+      <SideIndex label={t("privacy.onThisPage")} items={sections.map((section) => ({ id: section.id, label: section.title }))}>
+        <div className="flex max-w-[720px] flex-col">
+          {sections.map((section) => (
+            <Section key={section.id} id={section.id} title={section.title} size="sub" divided>
+              <Text tone="soft">{section.body}</Text>
+            </Section>
+          ))}
+        </div>
+      </SideIndex>
     </PageContainer>
   );
 }

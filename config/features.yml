@@ -1,0 +1,13 @@
+# Features are on everywhere unless they're turned off here. Check one in code with
+# Feature.enabled?(:name).
+#
+# FEATURE_<NAME>=on or off in the environment overrides this file. Vercel's Production and
+# Preview both run as production, so set it there to treat them differently.
+
+development:
+
+test:
+
+production:
+  # There's no email service yet, so emails are logged instead of sent.
+  email: false

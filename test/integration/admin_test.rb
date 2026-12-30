@@ -11,7 +11,7 @@ class AdminTest < ActionDispatch::IntegrationTest
     log_in create_user(place: @area)
     get admin_root_path
     assert_response :not_found
-    post admin_moderations_path, params: { type: "idea", id: @idea.id, decision: "hide" }
+    post moderations_path, params: { type: "idea", id: @idea.id, decision: "hide" }
     assert_not @idea.reload.hidden?
   end
 
@@ -21,11 +21,11 @@ class AdminTest < ActionDispatch::IntegrationTest
     get admin_root_path
     assert_equal 1, props["reported"].sole["reports"]
 
-    post admin_moderations_path, params: { type: "idea", id: @idea.id, decision: "hide" }
+    post moderations_path, params: { type: "idea", id: @idea.id, decision: "hide" }
     get idea_path(@idea)
     assert_response :not_found
 
-    post admin_moderations_path, params: { type: "idea", id: @idea.id, decision: "restore" }
+    post moderations_path, params: { type: "idea", id: @idea.id, decision: "restore" }
     get idea_path(@idea)
     assert_response :success
     assert_equal 0, Report.count

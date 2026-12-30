@@ -1,7 +1,8 @@
 #!/bin/bash -e
 
 # When starting the server, first create or update the database tables.
-if [ "$1" == "./bin/rails" ] && [ "$2" == "server" ]; then
+# Set SKIP_DB_PREPARE=1 to start faster and run `bin/rails db:prepare` yourself.
+if [ "$1" == "./bin/rails" ] && [ "$2" == "server" ] && [ "$SKIP_DB_PREPARE" != "1" ]; then
   ./bin/rails db:prepare
 fi
 

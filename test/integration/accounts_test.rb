@@ -28,6 +28,15 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "while email is off, signing up still works but no email is sent" do
+    ENV["FEATURE_EMAIL"] = "off"
+    assert_no_emails { perform_enqueued_jobs { sign_up } }
+    assert_redirected_to place_path(@area)
+    assert_not User.find_by!(email_address: "ravi@example.com").verified?
+  ensure
+    ENV.delete("FEATURE_EMAIL")
+  end
+
   test "a new city and area are added for review" do
     sign_up(city_id: "", city_name: "New Town", area_id: "", area_name: "Ward 9")
     place = User.find_by!(email_address: "ravi@example.com").place
@@ -64,10 +73,10 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert user.reload.authenticate("brand new one")
   end
 
-  test "moving withdraws support in the old area" do
+  test "moving withdraws votes in the old area" do
     user = create_user(place: @area)
     idea = create_idea(create_user(place: @area))
-    idea.supports.create!(user: user)
+    idea.vote!(user, 1)
     elsewhere = create_area(name: "Hill Side")
 
     log_in user

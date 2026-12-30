@@ -1,3 +1,8 @@
+import "@fontsource-variable/anek-latin/wdth.css";
+import "@fontsource/mukta/400.css";
+import "@fontsource/mukta/500.css";
+import "@fontsource/mukta/600.css";
+import "@fontsource/mukta/700.css";
 import "./application.css";
 import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
@@ -14,5 +19,5 @@ createInertiaApp({
   setup({ el, App, props }) {
     createRoot(el).render(<App {...props} />);
   },
-  progress: { color: "#6b7280" },
+  progress: { color: "#8c8c94" },
 });

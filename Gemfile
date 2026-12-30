@@ -38,3 +38,9 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+# Tells what kind of file an upload really is.
+gem "marcel", require: false
+
+# Reads the places file. Ruby 3.4 no longer includes it.
+gem "csv"

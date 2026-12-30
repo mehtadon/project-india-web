@@ -11,8 +11,28 @@ en:
         message: Your message
         topic: What you need help with
       idea:
-        concern: The concern
+        title: Your idea
+        concern: The reason
         solution: The solution
+        files: The photo
+      idea_step:
+        happened_on: The date
+        story: The story
+        files: The file
+      collaborator:
+        user_id: This person
+      candidate:
+        statement: About you
+      progress_update:
+        body: The update
+        source_url: The link
+      event:
+        starts_at: Start time
+        ends_at: End time
+        location: Place
+        capacity: Number of volunteers
+      question:
+        body: The question
     errors:
       models:
         user:
@@ -20,8 +40,46 @@ en:
             place:
               required: "must be chosen or added"
               blank: "must be chosen or added"
-        support:
-          not_a_resident: "Only people who live in this area can support its ideas."
+            base:
+              candidate: "This person is a candidate, so they can't look after an area."
+        candidate:
+          already_a_candidate: "You're already listed as a candidate."
+          coordinator: "People who look after an area can't be candidates."
+          collaborator: "You're working on an area's ideas. Stop working on them before you stand as a candidate."
+        progress_update:
+          attributes:
+            source_url:
+              web_address: "must start with http:// or https://"
+        event:
+          attributes:
+            starts_at:
+              past: "must be in the future"
+            ends_at:
+              before_start: "must be after the start time"
+        vote:
+          not_a_resident: "Only people who live in this area can vote on its ideas."
+        collaborator:
+          unverified: "They need to verify their email first."
+          candidate: "Candidates can't work on an area's ideas."
+          attributes:
+            user_id:
+              taken: "is already working on this"
+        idea_step:
+          attributes:
+            happened_on:
+              future: "can't be in the future"
+            story:
+              reason: "should say why"
+            files:
+              invalid: "couldn't be added. Use a JPEG, PNG or WebP picture, or a PDF for a letter, up to 3 MB."
+        idea:
+          attributes:
+            files:
+              invalid: "couldn't be added. Use a JPEG, PNG or WebP picture up to 3 MB."
+        stored_file:
+          too_large: "is too large"
+          not_a_letter: "must be a picture or a PDF"
+          not_a_photo: "must be a picture"
         help_request:
           attributes:
             message:
@@ -33,6 +91,14 @@ en:
   flash:
     sign_in_failed: "That email and password don't match."
     slow_down: "Too many tries. Please wait a few minutes."
+    signed_up_with_vote: "Welcome! We've sent you an email. Open the link in it, and your vote counts."
+    vote_waiting: "Your vote is saved. It counts once you open the link in our email."
+    vote_closed: "Voting on this idea is over."
+    idea_moved: "The idea is updated."
+    step_undone: "The last update is removed."
+    idea_in_progress: "People are already working on this idea, so it can't be deleted."
+    collaborator_added: "They can now work on this idea."
+    collaborator_removed: "They no longer work on this idea."
     signed_up: "Welcome! We've sent you an email. Open the link in it to start posting."
     verification_sent: "We've sent the link again. Please check your inbox and spam folder."
     verified: "Your email is verified. You can now share ideas."
@@ -51,9 +117,45 @@ en:
     wrong_password: "is not correct"
     not_a_resident: "You can only do this in the area where you live."
     saved: "Saved."
+    manifesto_published: "The manifesto is published."
+    manifesto_withdrawn: "The manifesto is withdrawn."
+    manifesto_kept: "Candidates or residents have already responded, so it can't be withdrawn."
+    manifesto_empty: "Choose between 1 and 10 ideas."
+    candidate_applied: "Thank you. We'll check your details before your page goes live."
+    candidate_listed: "The candidate is listed."
+    candidate_updated: "Your page is updated."
+    answers_saved: "Your answers are published."
+    question_asked: "Your question is posted."
+    question_answered: "Your answer is posted."
+    update_posted: "Your update is posted."
+    post_deleted: "Deleted."
+    event_sent: "Thank you. Your event will be listed once it's checked."
+    event_full: "Sorry, this event isn't taking volunteers any more."
+    event_joined: "You're in. Thank you for volunteering!"
+    event_left: "You're no longer signed up."
+    event_cancelled: "The event is cancelled. Volunteers have been told by email."
+    coordinator_added: "They can now look after their area."
+    coordinator_removed: "They no longer look after their area."
+    no_such_account: "No account uses that email."
   passwords_mailer:
     reset:
       subject: "Reset your password"
   verification_mailer:
     verify:
       subject: "Verify your email"
+  notice_mailer:
+    candidate_approved:
+      subject: "Your candidate page is live"
+      body: "Your candidate page for %{title} is live. You can now answer the area's manifesto and its residents' questions."
+    candidate_declined:
+      subject: "Your candidate page wasn't approved"
+      body: "We couldn't confirm your candidate page for %{title}, so it wasn't published. If you think this is a mistake, please write to us through Get help."
+    event_approved:
+      subject: "Your event is listed: %{title}"
+      body: "Your event \"%{title}\" is listed, and people can sign up to volunteer."
+    event_declined:
+      subject: "Your event wasn't listed: %{title}"
+      body: "Your event \"%{title}\" wasn't listed. You're welcome to change it and send it again."
+    event_cancelled:
+      subject: "Event cancelled: %{title}"
+      body: "The event \"%{title}\" that you signed up for is cancelled. Thank you for offering to help."
