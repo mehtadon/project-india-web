@@ -29,6 +29,11 @@ class Place < ApplicationRecord
     parent.children.find_by(name: name)
   end
 
+  # Puts names in the order people expect in a list: "Ward 2" before "Ward 10".
+  def self.sort_key(name)
+    name.downcase.gsub(/\d+/) { |digits| digits.rjust(6, "0") }
+  end
+
   def full_name
     [ self, parent, parent&.parent ].compact.map(&:name).join(", ")
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   create_table "candidate_answers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "candidate_id", null: false
     t.bigint "manifesto_item_id", null: false

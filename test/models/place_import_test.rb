@@ -72,6 +72,27 @@ class PlaceImportTest < ActiveSupport::TestCase
     assert Place.exists?(name: "Goa", kind: "state")
   end
 
+  test "a long list of areas takes a few queries, not one for each area" do
+    rows = (1..300).map { |number| "Goa,Panaji,Ward #{number}" }
+    queries = 0
+    counter = ->(*, payload) { queries += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
+    result = ActiveSupport::Notifications.subscribed(counter, "sql.active_record") do
+      import("state,city,area\nGoa,,\n#{rows.join("\n")}\n")
+    end
+
+    assert_equal 302, result.added
+    assert_equal 300, Place.find_by!(name: "Panaji").children.approved.count
+    assert_operator queries, :<, 20
+  end
+
+  test "the wards file in the app imports cleanly after the places file" do
+    PlaceImport.new(Rails.root.join("db/data/places.csv")).run
+    result = PlaceImport.new(Rails.root.join("db/data/wards.csv")).run(dry_run: true)
+
+    assert result.ok?, result.errors.first(5).join("\n")
+    assert_operator result.added, :>, 10_000
+  end
+
   test "the places file in the app imports cleanly" do
     result = PlaceImport.new(Rails.root.join("db/data/places.csv")).run(dry_run: true)
 

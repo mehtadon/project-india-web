@@ -54,6 +54,17 @@ Your text here.
 
 You can use paragraphs, `## headings`, `- lists`, `1. lists`, `**bold**` and `*italic*`. Put images in `public/thoughts/`.
 
+## Places and wards
+
+`db/data/places.csv` lists the states and cities. `db/data/wards.csv` lists each city's wards, and people choose their ward from it when they sign up. Both are added by `bin/rails db:seed`, and again by `bin/rails places:import` after you change them.
+
+The wards were taken on 31 December 2026 from:
+
+- the [Local Government Directory](https://lgdirectory.gov.in/downloadDirectory.do), one state at a time, using "Download All Entities of State" with "Urban Local Body of a State", "Wards of Urban local bodies" and "Xls Report" ticked;
+- for Delhi, whose list there still has the three corporations merged in 2022, the [State Election Commission's ward summary](https://sec.delhi.gov.in/sites/default/files/SCERT/circulars-orders/wardwise_population_summary.pdf).
+
+A ward with only a number in the source is called "Ward 12". Hyderabad has no wards yet, because the directory only has Greater Hyderabad's wards from before it was split into Hyderabad, Cyberabad and Malkajgiri. In a city with no wards, people type their area and an admin approves it.
+
 ## Put it online
 
 `Dockerfile` builds the production app, which listens on `PORT` (3000 unless set). It creates or updates the database tables when it starts.

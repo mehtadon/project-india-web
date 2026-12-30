@@ -24,8 +24,8 @@ function useOptions(parentId, enabled) {
   return loaded.key === key ? loaded.options : null;
 }
 
-// A list to choose from, or a text box when the place isn't in it.
-function Level({ label, typeLabel, options, id, name, onChange }) {
+// A list to choose from, or a text box when there's no list, or the place isn't in it and `canType` allows that.
+function Level({ label, typeLabel, options, id, name, onChange, canType = true }) {
   const [typing, setTyping] = useState(false);
   if (!options) return <Field as="select" label={label} disabled value=""><option value="">{t("place.choose")}</option></Field>;
 
@@ -34,7 +34,7 @@ function Level({ label, typeLabel, options, id, name, onChange }) {
     return <Field label={typeLabel} labelAction={back} value={name} maxLength={100} required onChange={(e) => onChange({ id: "", name: e.target.value })} />;
   }
 
-  const notListed = <TextButton onClick={() => { setTyping(true); onChange({ id: "", name: "" }); }}>{t("place.notListed")}</TextButton>;
+  const notListed = canType && <TextButton onClick={() => { setTyping(true); onChange({ id: "", name: "" }); }}>{t("place.notListed")}</TextButton>;
   return (
     <Field as="select" label={label} labelAction={notListed} value={id} required onChange={(e) => onChange({ id: e.target.value, name: "" })}>
       <option value="">{t("place.choose")}</option>
@@ -43,7 +43,8 @@ function Level({ label, typeLabel, options, id, name, onChange }) {
   );
 }
 
-// Choosing state, city and area, or typing a city or area that isn't listed yet.
+// Choosing state, city and area. A city that isn't listed can be typed, and so can an area in a city
+// that has no areas listed yet. Where a city's wards are listed, people choose one of them.
 // Calls `onChange` with only the fields that changed. `columns` puts the three side by side on wider screens.
 export default function PlacePicker({ value, onChange, error, columns = false }) {
   const states = useOptions("", true);
@@ -80,6 +81,7 @@ export default function PlacePicker({ value, onChange, error, columns = false })
             label={t("place.area")}
             typeLabel={t("place.typeArea")}
             options={areas}
+            canType={false}
             id={value.area_id}
             name={value.area_name}
             onChange={({ id, name }) => onChange({ area_id: id, area_name: name })}

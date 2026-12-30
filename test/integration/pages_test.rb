@@ -43,4 +43,11 @@ class PagesTest < ActionDispatch::IntegrationTest
     get places_path(q: "lake")
     assert_equal [ "Lake View" ], response.parsed_body.pluck("name")
   end
+
+  test "numbered wards are listed in number order" do
+    area = create_area(name: "Ward 10")
+    [ "Ward 2", "Ward 1", "Anand Nagar" ].each { |name| create_area(name: name) }
+    get options_places_path(parent_id: area.parent_id)
+    assert_equal [ "Anand Nagar", "Ward 1", "Ward 2", "Ward 10" ], response.parsed_body.pluck("name")
+  end
 end
