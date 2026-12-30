@@ -65,3 +65,13 @@ You can use paragraphs, `## headings`, `- lists`, `1. lists`, `**bold**` and `*i
 | `APP_HOST` | The site's domain, used for links in emails |
 | `MAIL_FROM` | The sender, for example `Vote where you live <hello@example.com>` |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | From your email service |
+| `FEATURE_<NAME>` | Optional. `on` or `off` overrides `config/features.yml` for one feature. Email is off in production until `FEATURE_EMAIL=on` is set, and until then emails are only logged |
+| `SKIP_DB_PREPARE` | Optional. `1` skips the database step at startup |
+
+While email is off, `SECRET_KEY_BASE` and `DATABASE_URL` are all the app needs. `APP_HOST`, `MAIL_FROM` and the `SMTP_` settings are needed once email is on.
+
+### On Vercel
+
+`vercel.json` tells Vercel to build the `Dockerfile` and run it in Singapore (`sin1`), next to the TiDB Cloud database, which has no Mumbai region. Every push to `main` updates the live site, and every pull request gets a preview link.
+
+Add the settings above in the Vercel project under Settings > Environment Variables, plus `PORT` set to `3000`. Mark the ones with passwords or secrets as Sensitive. Production and Preview both run as production, so give previews their own database, so that testing never touches real people's data.

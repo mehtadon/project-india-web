@@ -28,6 +28,15 @@ class AccountsTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "while email is off, signing up still works but no email is sent" do
+    ENV["FEATURE_EMAIL"] = "off"
+    assert_no_emails { perform_enqueued_jobs { sign_up } }
+    assert_redirected_to place_path(@area)
+    assert_not User.find_by!(email_address: "ravi@example.com").verified?
+  ensure
+    ENV.delete("FEATURE_EMAIL")
+  end
+
   test "a new city and area are added for review" do
     sign_up(city_id: "", city_name: "New Town", area_id: "", area_name: "Ward 9")
     place = User.find_by!(email_address: "ravi@example.com").place

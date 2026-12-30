@@ -58,3 +58,4 @@ db/data/places.csv        States and cities to import. A city is a municipal cor
 - Never ask for or store Aadhaar numbers, voter ID numbers or documents.
 - All voting guidance lives in the app. The only outside link is the official site where people must submit the form themselves.
 - Prefer free services, and mention anything that would cost money.
+- A feature can be switched off in code: check it with `Feature.enabled?(:name)`. Features are on unless `config/features.yml` turns them off for the environment, and `FEATURE_<NAME>=on` or `off` overrides that file. Email is off in production for now: `ApplicationMailer` logs each email instead of sending it.
