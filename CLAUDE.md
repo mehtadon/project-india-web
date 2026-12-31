@@ -57,6 +57,6 @@ db/data/wards.csv         Each city's wards, from the Local Government Directory
 - Keep it neutral: no party names in the app's own text, and the same treatment for every candidate.
 - Whether someone is registered to vote where they live is private. Show totals only, and none for fewer than 5 people.
 - Never ask for or store Aadhaar numbers, voter ID numbers or documents.
-- All voting guidance lives in the app. The only outside link is the official site where people must submit the form themselves.
+- All voting guidance lives in the app. The only outside links are the Election Commission's voter website and its ECINET app, where people apply themselves (`app/frontend/config.js`).
 - Prefer free services, and mention anything that would cost money.
 - A feature can be switched off in code: check it with `Feature.enabled?(:name)`. Features are on unless `config/features.yml` turns them off for the environment, and `FEATURE_<NAME>=on` or `off` overrides that file. Email is off in production for now: `ApplicationMailer` logs each email instead of sending it.

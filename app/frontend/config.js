@@ -1,5 +1,11 @@
+// The Election Commission's own voter website and its ECINET app, where people apply themselves.
+// They are the only other sites the voting guide links to.
 export const VOTER_PORTAL_URL = "https://voters.eci.gov.in";
-export const BLANK_FORM_URL = "/form-8.pdf";
+export const ECINET_ANDROID_URL = "https://play.google.com/store/apps/details?id=in.gov.eci.app";
+export const ECINET_IPHONE_URL = "https://apps.apple.com/in/app/ecinet/id6745955212";
+
+// Blank forms to print: Form 8 to shift a registration, Form 6 to register as a new voter.
+export const BLANK_FORM_URLS = { shift: "/form-8.pdf", new: "/form-6.pdf" };
 
 export const NAV_LINKS = [
   { label: "nav.plan", path: "/#plan" },

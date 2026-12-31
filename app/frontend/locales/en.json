@@ -31,38 +31,92 @@
   },
   "shift": {
     "title": "Shift your vote to where you live",
-    "intro": "If you're registered to vote somewhere else, you can move your registration to your current address. The form is called Form 8, and it takes a few minutes.",
-    "beforeTitle": "Before you start",
-    "before": [
-      "This is for the place where you actually live now. A false statement on the form is an offence.",
-      "You can be registered in only one place. Your old entry is removed, so you'll no longer vote there.",
-      "Never registered to vote anywhere? You need Form 6 for new voters instead. {help} if you're unsure."
-    ],
-    "beforeHelp": "Ask us for help",
-    "steps": [
-      { "title": "Keep these ready", "items": ["Your voter ID number, printed on your voter ID card", "Your mobile number", "Your full current address, with PIN code", "Your Aadhaar number. If you don't have one, the form lets you say so"] },
-      { "title": "Pick one address proof", "intro": "You need a copy of just one of these, showing your current address:", "items": ["Aadhaar card", "Indian passport", "Current bank or post office passbook", "Water, electricity or gas bill for the address, at least 1 year", "Registered rent deed, if you're a tenant", "Registered sale deed, if you own the home", "Revenue department land record, including Kisan Bahi"], "note": "It can be in your name. It can also be in the name of a parent, husband, wife or adult child who is already registered to vote at the same address. No registered rent deed? Try updating the address on your Aadhaar or bank passbook first." },
-      { "title": "Fill in Form 8", "intro": "Most of the form is about other changes. You only need these parts:" },
-      { "title": "Submit it yourself", "intro": "The form is a personal declaration, so only you can submit it. Choose either way:", "ways": [{ "title": "Online", "body": "Sign in on the Election Commission's voter website, choose Form 8, then \"Shifting of Residence\".", "action": "Open the official voter website" }, { "title": "On paper", "body": "Print the form, sign it, attach a signed copy of your address proof, and give it to the Booth Level Officer for your area.", "action": "Print a blank Form 8" }] },
-      { "title": "After you apply", "items": ["Save the reference number or the receipt.", "An officer may visit your address or call you for a short hearing. Keep the original of your address proof with you.", "Once it's approved, check that your name appears in the voter list for your new address.", "Apply early. Changes made close to an election may not be ready in time."] }
-    ],
-    "exampleHeadings": ["On the form", "What to write"],
-    "example": [
-      ["Assembly Constituency", "The one you live in now. Leave the number blank if you don't know it"],
-      ["Name of the applicant", "Exactly as on your voter ID"],
-      ["EPIC No.", "Your voter ID number"],
-      ["I submit application for", "Tick 1, Shifting of Residence"],
-      ["Present Ordinary Residence", "Your full current address"],
-      ["Address proof", "Tick the one document you're attaching"],
-      ["Declaration", "Date, place and your signature"]
+    "intro": "Move your voter registration to the address where you live now. You apply yourself, on the Election Commission's own website or app, in a few minutes.",
+    "question": "Are you registered to vote anywhere?",
+    "choices": {
+      "shift": { "title": "Yes, at another address", "body": "Usually your family home. You'll move it with Form 8." },
+      "new": { "title": "No, never", "body": "You'll register as a new voter with Form 6." }
+    },
+    "notSure": "Not sure? {link}",
+    "notSureLink": "Search for your name on the voter list",
+    "warning": "Use the address where you actually live now. You can be registered in only one place, and a false statement on the form is an offence.",
+    "form": { "shift": "Form 8", "new": "Form 6" },
+    "stepsTitle": "Three steps",
+    "stepsLabel": "On this page",
+    "ready": {
+      "title": "Get these ready",
+      "shift": ["Your voter ID card, for the number printed on it", "To apply online: the mobile number linked to your Aadhaar, and the same name on your Aadhaar as on your voter ID", "One proof of your current address, from the list below. Online, a photo or PDF of it under 2 MB"],
+      "new": ["A recent colour passport-size photo with a white background", "One proof of your age, such as your birth certificate, Class 10 or 12 certificate, PAN card, driving licence or passport", "To apply online: the mobile number linked to your Aadhaar", "One proof of your current address, from the list below"],
+      "proofTitle": "Proof of your current address",
+      "rent": "Rent agreement, if you rent",
+      "rentNote": "A registered one is on the official list. For a notarised one, choose \"Any other\" and write \"Rent agreement\".",
+      "proofs": ["Aadhaar card with your current address", "Water, electricity or gas bill for the address, at least 1 year", "Bank or post office passbook", "Passport, registered sale deed or land record"],
+      "proofNote": "It can be in your name, or in the name of a parent, husband, wife or adult child who is already registered to vote at the same address."
+    },
+    "apply": {
+      "title": "Apply with {form}",
+      "short": "Apply",
+      "intro": "Only you can submit it, because you sign it as your own declaration. Choose one way:",
+      "online": "Online",
+      "onlineBody": "On the voter website or the ECINET app. {how} At the end you sign with an OTP sent to the mobile linked to your Aadhaar.",
+      "how": { "shift": "Choose Form 8, then \"Shifting of residence\".", "new": "Choose Form 6, for new voters." },
+      "openWebsite": "Open the website",
+      "app": "Or use the ECINET app, on {android} or {iphone}",
+      "android": "Android",
+      "iphone": "iPhone",
+      "paper": "On paper",
+      "paperBody": "If you can't sign online. Print the form, sign it, attach a signed copy of your proof, and hand it to your Booth Level Officer. To find them, book a call on the voter website.",
+      "print": "Print {form}",
+      "details": "What to fill in on {form}",
+      "headings": { "shift": ["Online", "What to do"], "new": ["On the form", "What to write"] },
+      "fields": {
+        "shift": [
+          ["Sign in", "With your mobile number, email or voter ID number, then the OTP. New to the website? Sign up first"],
+          ["Form 8", "Choose \"Self\", then your state, district and the constituency you live in now"],
+          ["Your details", "Your voter ID number, and your Aadhaar number or \"I don't have Aadhaar\""],
+          ["Shifting of Residence", "\"Within\" if you moved inside the same constituency, otherwise \"Outside\""],
+          ["New address", "Your full current address, with PIN code"],
+          ["Address proof", "Choose the document and upload it. For a notarised rent agreement, choose \"Any other document\""],
+          ["Declaration and e-sign", "Confirm, enter the OTP sent to your Aadhaar-linked mobile, and note the reference number"]
+        ],
+        "new": [
+          ["Assembly Constituency", "The one you live in now. Leave the number blank if you don't know it"],
+          ["Name and photo", "As on your documents, with your photo"],
+          ["Relative's name", "Your father, mother, husband, wife or guardian"],
+          ["Date of birth", "Tick the age proof you attach"],
+          ["Present Ordinary Residence", "Your full current address. Tick the address proof you attach"],
+          ["Declaration", "Your place of birth and since when you've lived here, then date, place and your signature"]
+        ]
+      },
+      "paperNote": "On paper, tick 1, \"Shifting of Residence\", fill in the same details, then sign and date the declaration."
+    },
+    "after": {
+      "title": "After you apply",
+      "items": [
+        "Save the reference number. You can track your application with it on the voter website or app.",
+        "An officer may visit your address or call you. Keep the original of your proof handy.",
+        "Once it's approved, your name appears on the voter list at your new address, and your new voter ID card is posted to you within 15 days.",
+        "Apply early. To count for an election, apply at least 10 days before the last date for nominations."
+      ]
+    },
+    "questionsTitle": "Questions",
+    "questions": [
+      { "question": "How do I check my application?", "answer": "Use the reference number you got when you applied. Open \"Track application\" on the voter website or the ECINET app, and enter it." },
+      { "question": "How do I check that my name is on the voter list?", "answer": "On the voter website or app, choose \"Search your name\". You can search with your voter ID number, with your name, your relative's name and your age, or with your mobile number. After a move, your name shows at your new address once it is approved." },
+      { "question": "My rent agreement isn't registered. Can I still use it?", "answer": "Yes. Attach it, tick \"Any other\" and write \"Rent agreement\". A registered one is on the official list and may be quicker. For a notarised one, the officer may visit to check before deciding." },
+      { "question": "I can't sign online", "answer": "Signing online needs Aadhaar, the mobile number linked to it, and the same name on your Aadhaar as on your voter ID. If any of these is missing, use the paper form and hand it to your Booth Level Officer. Aadhaar is optional on paper: you can tick that you don't have one." },
+      { "question": "I'm moving from another state. Is anything different?", "answer": "Usually not: you use Form 8 like everyone else. Only while your new state is revising its whole voter list (a Special Intensive Revision) do you also fill in a short declaration with your old voter list details. Your Booth Level Officer can tell you." },
+      { "question": "I can't find my name on any voter list", "answer": "Then register at your current address with Form 6, even if you were registered before. Choose \"No, never\" at the top of this page." },
+      { "question": "I moved within the same city. Do I still need to apply?", "answer": "Yes, if your address changed. Your polling booth depends on your address, so use Form 8 even within the same constituency." },
+      { "question": "How long does it take?", "answer": "There is no fixed time. An officer checks your form first, often with a visit to your address. Once your name is on the list, your new card reaches you by post within 15 days, with SMS updates on the way." },
+      { "question": "Will I get a new voter ID card?", "answer": "Yes. Once it is approved, a new card is posted to your new address, and you hand back the old one. You can also download a digital copy (e-EPIC) from the voter website." },
+      { "question": "Can you see my details?", "answer": "No. You apply on the Election Commission's own website or app. We never ask for your voter ID number, your Aadhaar number or your documents." }
     ],
     "helpTitle": "Stuck somewhere?",
     "helpBody": "Tell us what's stopping you, and we'll help you get it done.",
     "help": "Ask for help",
     "helpline": "You can also call the voter helpline on 1950.",
-    "source": "Based on the Election Commission's Form 8. If anything here differs from the official form, follow the form.",
-    "stepsTitle": "Five steps",
-    "stepsLabel": "Steps"
+    "source": "Based on the Election Commission's Forms 6 and 8. If anything here differs from the official form, follow the form."
   },
   "help": {
     "title": "Get help shifting your vote",

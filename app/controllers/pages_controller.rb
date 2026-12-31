@@ -9,7 +9,7 @@ class PagesController < ApplicationController
 
   def shift_your_vote
     describe_page title: "Shift your vote",
-      description: "How to move your voter registration to the place where you live, in simple steps."
+      description: "How to move your voter registration to the place where you live, or register for the first time, in simple steps."
     render inertia: "ShiftYourVote"
   end
 

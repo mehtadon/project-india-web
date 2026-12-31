@@ -60,6 +60,7 @@ Every page is built from the shared components in `app/frontend/components/`, so
 | Something the reader should know | `Notice` with `tone` (info, ink, caution, danger) |
 | A section with nothing in it yet | `EmptyState` with `action` |
 | Something rarely needed | `Disclosure` |
+| Common questions, each opening to its answer | `Questions` with `items` |
 | Previous and next pages | `Pager` |
 | A short message that floats, such as "Link copied" | `Toast` |
 | Asking before anything permanent | `ConfirmButton`, or `useConfirm` to ask from code |
